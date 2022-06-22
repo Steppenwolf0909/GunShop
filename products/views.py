@@ -1,16 +1,16 @@
-import required
 from django.db.models import Q, F
 from rest_framework import permissions
 from rest_framework import status
 from rest_framework import views
 from rest_framework.response import Response
 from rest_framework.viewsets import generics
-
+from django.core import serializers as core_serializers
 from . import models
 from . import serializers
-from config import settings
-from django_filters import rest_framework as filters
 from rest_framework import filters as sFilters
+from . import filters
+from django_filters import rest_framework as djfilters
+import json
 
 
 class SearchResultsView(generics.ListAPIView):
@@ -20,28 +20,13 @@ class SearchResultsView(generics.ListAPIView):
     filter_backends = [sFilters.SearchFilter]
     search_fields = ['name', 'description', 'manufacturer', 'category__name']
 
-class FilterProducts(filters.FilterSet):
-    min_price = filters.NumberFilter(field_name="price", lookup_expr='gte')
-    max_price = filters.NumberFilter(field_name="price", lookup_expr='lte')
-    min_favorites_count = filters.NumberFilter(field_name="favorites_count", lookup_expr='gte')
-    max_favorites_count = filters.NumberFilter(field_name="favorites_count", lookup_expr='lte')
-    location = filters.BaseInFilter(field_name="location", lookup_expr='in')
-    manufacturer = filters.BaseInFilter(field_name="manufacturer", lookup_expr='in')
-    category = filters.BaseInFilter(field_name="category__name", lookup_expr='in')
-    parent_product = filters.BaseInFilter(field_name="parent_product__name", lookup_expr='in')
-
-    class Meta:
-        model = models.Product
-        fields = ['min_price', 'max_price', 'min_favorites_count', 'max_favorites_count',
-                  'manufacturer', 'location', 'category', 'parent_product']
 
 class FilterResultsView(generics.ListAPIView):
     queryset = models.Product.objects.all()
     model = models.Product
     serializer_class = serializers.ShortProductSerializer
-    filter_backends = [filters.DjangoFilterBackend]
-    filterset_class = FilterProducts
-
+    filter_backends = [djfilters.DjangoFilterBackend]
+    filterset_class = filters.FilterProducts
 
     def get_queryset(self):
         serializer = serializers.SearchingSerializer(data=self.request.data)
@@ -52,7 +37,8 @@ class FilterResultsView(generics.ListAPIView):
             if filters:
                 for f in filters:
                     filter_list = (Q(**{'asset__name': f['filterBy']}) & Q(**{'value': f['filterType']}))
-                    object_list = list(models.ValueAsset.objects.filter(filter_list).values_list('product__id', flat=True))
+                    object_list = list(
+                        models.ValueAsset.objects.filter(filter_list).values_list('product__id', flat=True))
                     query_list = [x for x in object_list if x in query_list]
                 return models.Product.objects.filter(id__in=query_list)
         except:
@@ -91,20 +77,17 @@ class CreateProductAPIView(generics.GenericAPIView):
     def post(self, request, *args, **kwargs):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
-        if update_or_create_product(serializer, request.user):
-            return Response(data=request.data, status=status.HTTP_201_CREATED)
-
+        return update_or_create_product(serializer, request.user)
 
 class UpdateProductAPIView(views.APIView):
     permission_classes = (permissions.IsAuthenticated,)
     queryset = models.Product.objects.all()
-    serializer_class = serializers.ShortProductSerializer
+    serializer_class = serializers.ProductCardSerializer
 
-    def patch(self, request):
+    def patch(self, request, pk):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
-        if update_or_create_product(serializer, request.user, self.request.query_params.get('id')):
-            return Response(data=request.data, status=status.HTTP_201_CREATED)
+        return update_or_create_product(serializer, request.user, pk)
 
 
 def update_or_create_assets(assets, product):
@@ -120,10 +103,11 @@ def update_or_create_assets(assets, product):
             }
         )
 
-def update_or_create_product(serializer, user, id=None):
+
+def update_or_create_product(serializer, user, product_id=None):
     try:
         product, created = models.Product.objects.update_or_create(
-            id=id,
+            id=product_id,
             defaults={
                 "user": user,
                 "manufacturer": serializer.validated_data['manufacturer'],
@@ -137,9 +121,9 @@ def update_or_create_product(serializer, user, id=None):
         )
         if 'assets' in serializer.validated_data:
             update_or_create_assets(serializer.validated_data['assets'], product)
-        return True
+        return Response(data=json.loads(core_serializers.serialize('json', [product])), status=status.HTTP_201_CREATED)
     except:
-        return Response('Error in creating/updating product', status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        return Response("Error in creating/updating product", status=status.HTTP_400_BAD_REQUEST)
 
 
 
@@ -182,19 +166,12 @@ class GetCategories(generics.ListAPIView):
     serializer_class = serializers.CategorySerializer
     queryset = models.Category.objects.all()
 
-class AddPhotoAPIView(generics.GenericAPIView):
+
+class AddPhotoAPIView(generics.CreateAPIView):
     permission_classes = (permissions.IsAuthenticated,)
+    queryset = models.Photo.objects.all()
     serializer_class = serializers.AddingPhotoSerializer
 
-    def post(self, request, *args, **kwargs):
-        serializer = self.serializer_class(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        new_photo = models.Photo(
-            file=serializer.validated_data['file'].replace(settings.MEDIA_ROOT+'/', ''),
-            product=serializer.validated_data['product'],
-        )
-        new_photo.save()
-        return Response(data=self.request.data, status=status.HTTP_201_CREATED)
 
 class DeletePhotoAPIView(generics.DestroyAPIView):
     permission_classes = (permissions.IsAuthenticated,)
