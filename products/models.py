@@ -7,6 +7,7 @@ from django.db import models
 from django.db.models.signals import post_save, pre_delete
 from django.dispatch import receiver
 from config import settings
+from django.contrib.postgres.fields import ArrayField
 
 from clients.models import User
 
@@ -82,7 +83,7 @@ class Asset(models.Model):
     name = models.CharField(max_length=200, verbose_name='Наименование характеристики', null=True)
     measure_units = models.CharField(max_length=50, verbose_name='Единицы измерения', null=True, blank=True)
     slug = models.CharField(max_length=200, null=True)
-    data_type = models.ForeignKey(AssetsDataType, on_delete=models.CASCADE, verbose_name='Тип данных', default=1)
+    data_type = models.ForeignKey(AssetsDataType, on_delete=models.CASCADE, verbose_name='Тип данных', null=True, blank=True)
 
     def __str__(self):
         return f'{self.name}'
@@ -95,6 +96,9 @@ class Asset(models.Model):
 class AssetTemplate(models.Model):
     asset = models.ForeignKey(Asset, on_delete=models.CASCADE, verbose_name='Характеристика')
     category = models.ForeignKey(Category, on_delete=models.CASCADE, verbose_name='Категория')
+    options = ArrayField(
+        models.CharField(max_length=20, verbose_name='Вариант значения', blank=True, null=True)
+    )
 
     def __str__(self):
         return f'{self.category.name} {self.asset.name}'
@@ -104,8 +108,9 @@ class AssetTemplate(models.Model):
         verbose_name_plural = 'Наборы характеристик для категорий'
 
 
+
 class ValueAsset(models.Model):
-    product = models.ForeignKey(Product, on_delete=models.CASCADE, verbose_name='Продукт', related_name='assets')
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, verbose_name='Продукт')
     asset = models.ForeignKey(Asset, on_delete=models.CASCADE, verbose_name='Характеристика')
     value = models.CharField(max_length=512, verbose_name='Значение характеристики', null=True, blank=True)
 

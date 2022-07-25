@@ -4,6 +4,7 @@ from rest_framework import status
 from rest_framework import views
 from rest_framework.response import Response
 from rest_framework.viewsets import generics
+from rest_framework.pagination import PageNumberPagination
 from django.core import serializers as core_serializers
 from . import models
 from . import serializers
@@ -12,8 +13,11 @@ from . import filters
 from django_filters import rest_framework as djfilters
 import json
 
+class PagesPagination(PageNumberPagination):
+    page_size = 10
 
 class SearchResultsView(generics.ListAPIView):
+    pagination_class = PagesPagination
     queryset = models.Product.objects.all()
     model = models.Product
     serializer_class = serializers.ProductSerializer
@@ -22,6 +26,7 @@ class SearchResultsView(generics.ListAPIView):
 
 
 class FilterResultsView(generics.ListAPIView):
+    pagination_class = PagesPagination
     queryset = models.Product.objects.all()
     model = models.Product
     serializer_class = serializers.ShortProductSerializer
@@ -36,7 +41,17 @@ class FilterResultsView(generics.ListAPIView):
             filters = serializer.validated_data['filters']
             if filters:
                 for f in filters:
-                    filter_list = (Q(**{'asset__name': f['filterBy']}) & Q(**{'value': f['filterType']}))
+                    if 'max_' in f['filterBy']:
+                        filter_list = (Q(**{'asset__name': f['filterBy'].replace('max_', '')}) & Q(
+                            **{'value__lte': f['filterType']}))
+                    elif 'min_' in f['filterBy']:
+                        filter_list = (Q(**{'asset__name': f['filterBy'].replace('min_', '')}) & Q(
+                            **{'value__gte': f['filterType']}))
+                    elif 'array_' in f['filterBy']:
+                        filter_list = (Q(**{'asset__name': f['filterBy'].replace('array_', '')}) & Q(
+                            **{'value__in': f['arrayFilterType']}))
+                    else:
+                        filter_list = (Q(**{'asset__name': f['filterBy']}) & Q(**{'value': f['filterType']}))
                     object_list = list(
                         models.ValueAsset.objects.filter(filter_list).values_list('product__id', flat=True))
                     query_list = [x for x in object_list if x in query_list]
@@ -134,6 +149,7 @@ class DeleteProductAPIView(generics.DestroyAPIView):
 
 
 class ListProductsAPIView(generics.ListAPIView):
+    pagination_class = PagesPagination
     permission_classes = (permissions.AllowAny,)
     serializer_class = serializers.ShortProductSerializer
     queryset = models.Product.objects.all()

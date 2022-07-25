@@ -17,4 +17,5 @@ urlpatterns = [
     path('add_photo/', views.AddPhotoAPIView.as_view(), name='add_photo'),
     path('delete_photo/<int:pk>/', views.DeletePhotoAPIView.as_view(), name='delete_photo'),
 
+
 ]
