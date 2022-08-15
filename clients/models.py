@@ -17,7 +17,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     date_joined = models.DateTimeField(_('date joined'), auto_now_add=True)
     is_active = models.BooleanField(_('active'), default=True)
     is_staff = models.BooleanField(
-        _("staff status"),
+        # _("staff status"),
         default=False,
         help_text=_("Designates whether the user can log into this admin site."),
     )

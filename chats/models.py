@@ -78,7 +78,7 @@ class Chat(models.Model):
 
 
 @receiver(post_save, sender=User)
-def create_favorites(sender, instance, created, **kwargs):
+def create_support_chat(sender, instance, created, **kwargs):
     if (created) & (instance.email!='supportmail@mail.com'):
         support = User.objects.filter(id=1).first()
         chat = Chat(
