@@ -215,7 +215,10 @@ CHANNEL_LAYERS = {
     },
 }
 
-CELERY_BROKER_URL = 'redis://localhost:6379'
+# CELERY_BROKER_URL = 'redis://localhost:6379'
+
+CELERY_BROKER_URL = "redis://127.0.0.1:6379/0"
+CELERY_RESULT_BACKEND = "redis://127.0.0.1:6379/0"
 
 ASGI_APPLICATION = 'config.routing.application'
 
@@ -230,3 +233,9 @@ CACHES = {
         }
     }
 }
+
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_HOST_USER = 'postmanpechkin11@gmail.com'
+EMAIL_HOST_PASSWORD = 'ceoqmglxgthzblpk'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True

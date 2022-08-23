@@ -4,7 +4,7 @@ from django.http import JsonResponse
 from rest_framework import status
 
 from authorization import models
-from services.celery import send_async_db_mail
+from config.celery import send_async_mail
 
 
 def send_mail_code(user):
@@ -12,7 +12,9 @@ def send_mail_code(user):
         code = random.randint(1000, 9999)
         user.set_password(str(code))
         user.save()
-        send_async_db_mail.delay('code', user.email, {'code': code})
+        # from django.core.mail import send_mail
+        # print(send_mail('code', code, 'postmanpechkin11@gmail.com', 'steppenwolf093@gmail.com', fail_silently=False))
+        send_async_mail.delay('code', user.email, str(code))
     except Exception:
         return JsonResponse(
             dict(

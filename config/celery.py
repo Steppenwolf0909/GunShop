@@ -1,17 +1,19 @@
 import os
+
+os.environ.setdefault('DJANGO_SETTINGS_MODULE',
+                      'config.settings')
 from celery import Celery
-from celery.schedules import crontab
+import config.settings
+from config.settings import EMAIL_HOST_USER
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
+app = Celery('celery')
 
-app = Celery('config')
-app.config_from_object('django.conf:settings')
-
+app.config_from_object('django.conf:settings', namespace='CELERY')
 app.autodiscover_tasks()
 
-# app.conf.beat_schedule = {
-#     'send-report-every-single-minute': {
-#         'task': 'config.tasks.send_view_count_report',
-#         'schedule': crontab(),  # change to `crontab(minute=0, hour=0)` if you want it to run daily at midnight
-#     },
-# }
+
+@app.task(name="send_db_mail")
+def send_async_mail(templ, recipient, context):
+    from django.core.mail import send_mail
+    send_mail(templ, context, EMAIL_HOST_USER, [recipient], fail_silently=False)
+

@@ -3,6 +3,7 @@ import os
 os.environ.setdefault('DJANGO_SETTINGS_MODULE',
                       'config.settings')
 from celery import Celery
+import config.settings
 
 app = Celery('celery')
 
@@ -11,5 +12,6 @@ app.autodiscover_tasks()
 
 @app.task(name="send_db_mail")
 def send_async_db_mail(templ, recipient, context):
-    from dbmail import send_db_mail
-    send_db_mail(templ, recipient, context, use_celery=False)
+    from django.core.mail import send_mail
+    print(send_mail(templ, code, EMAIL_HOST_USER , recipient, fail_silently=False))
+
