@@ -6,6 +6,8 @@ from django.db import models
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 User = get_user_model()
+from services import mail
+from config import settings
 
 
 
@@ -75,14 +77,19 @@ class Chat(models.Model):
         return f'{self.__class__.__name__}: {str(self.uid)}'
 
 
-
-
 @receiver(post_save, sender=User)
-def create_favorites(sender, instance, created, **kwargs):
-    if (created) & (instance.email!='supportmail@mail.com'):
+def create_support_chat(sender, instance, created, **kwargs):
+    if created & (instance.email != settings.EMAIL_HOST_USER):
         support = User.objects.filter(id=1).first()
         chat = Chat(
             first_client = instance,
             second_client = support
         )
         Chat.save(chat)
+
+
+@receiver(post_save, sender=Message)
+def send_support_message(sender, instance, created, **kwargs):
+    if created & (instance.author.email == settings.EMAIL_HOST_USER):
+        chat = Chat.objects.filter(uid=instance.chat.uid).first()
+        mail.send_notification(chat.first_client.email)

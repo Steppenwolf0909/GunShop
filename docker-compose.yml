@@ -30,3 +30,12 @@ services:
       - ./data:/var/lib/postgresql/data1
       - ./data/dump/dump:/docker-entrypoint-initdb.b
 
+  redis:
+    image: redis:alpine
+
+  celery:
+    build: .
+    command: celery -A config worker
+    depends_on:
+      - redis
+
