@@ -14,16 +14,16 @@ from django.utils.decorators import method_decorator
 from django.core import serializers as core_serializers
 from django.http import HttpResponse
 
-class UpdateUserView(generics.UpdateAPIView):
+
+class RetriveUpdateUserView(generics.RetrieveUpdateAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = serializers.UserSerializer
     queryset = User.objects.all()
 
 
-class ListUserView(generics.ListAPIView):
-    serializer_class = serializers.UserSerializer
-    queryset = User.objects.all()
-
+# class ListUserView(generics.ListAPIView):
+#     serializer_class = serializers.UserSerializer
+#     queryset = User.objects.all()
 
 
 class GetUserProductsView(generics.ListAPIView):
@@ -36,3 +36,8 @@ class GetUserProductsView(generics.ListAPIView):
 class CreateReviewView(generics.CreateAPIView):
     serializer_class = serializers.ReviewSerializer
     queryset = Review.objects.all()
+
+
+class GetDetailUser(generics.RetrieveAPIView):
+    serializer_class = serializers.DetailUserSerializer
+    queryset = User.objects.all()

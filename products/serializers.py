@@ -1,21 +1,13 @@
-import required
 from rest_framework import serializers
 
-from clients.serializers import UserSerializer
+import clients
 from . import models
-from .models import Product
 
 
 
 class ProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.Product
-        fields = '__all__'
-
-
-class FavoriteSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = models.Favorites
         fields = '__all__'
 
 
@@ -29,13 +21,13 @@ class ShortProductSerializer(serializers.ModelSerializer):
     photo = PhotoSerializer(many=True)
 
     class Meta:
-        model = Product
+        model = models.Product
         fields = ('name', 'manufacturer', 'price', 'location', 'photo')
 
 
 class ShortProductWithStatusSerializer(ShortProductSerializer):
     class Meta:
-        model = Product
+        model = models.Product
         fields = ShortProductSerializer.Meta.fields + ('status',)
 
 
@@ -52,10 +44,12 @@ class CategorySerializer(serializers.ModelSerializer):
         else:
             return None
 
+
 class DataTypeSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.AssetsDataType
         fields = '__all__'
+
 
 class AssetsSerializer(serializers.ModelSerializer):
     data_type = DataTypeSerializer()
@@ -74,14 +68,14 @@ class ValueAssetsSerializer(serializers.ModelSerializer):
 
 
 class DetailProductsSerializer(serializers.ModelSerializer):
-    user = UserSerializer()
+    user = 'clients.serializers.UserSerializer()'
     photo = PhotoSerializer(many=True)
     parent_product = ShortProductSerializer()
     category = CategorySerializer()
     assets = ValueAssetsSerializer(many=True)
 
     class Meta:
-        model = Product
+        model = models.Product
         fields = '__all__'
 
 
@@ -94,7 +88,6 @@ class ProductCardSerializer(serializers.Serializer):
     description = serializers.CharField(required=False, max_length=2000)
     location = serializers.CharField(required=False, max_length=200)
     parent_product = serializers.PrimaryKeyRelatedField(queryset=models.Product.objects.all(), required=False)
-
 
 
 class AssetTemplateSerializer(serializers.ModelSerializer):
@@ -125,3 +118,17 @@ class SearchingSerializer(serializers.Serializer):
     filters = FilterSerializer(many=True, required=False)
 
 
+class FavoriteSerializer(serializers.ModelSerializer):
+    products = ShortProductWithStatusSerializer()
+
+    class Meta:
+        model = models.Favorites
+        fields = '__all__'
+
+
+class HistorySerializer(serializers.ModelSerializer):
+    products = ShortProductWithStatusSerializer()
+
+    class Meta:
+        model = models.History
+        fields = '__all__'

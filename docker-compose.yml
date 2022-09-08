@@ -16,7 +16,6 @@ services:
       - ./:/web
     depends_on:
       - postgres
-    restart: always
 
 
   postgres:
@@ -29,13 +28,20 @@ services:
     volumes:
       - ./data:/var/lib/postgresql/data1
       - ./data/dump/dump:/docker-entrypoint-initdb.b
+    ports:
+      - 5432:5432
 
   redis:
     image: redis:alpine
+    ports:
+      - 6379:6379
 
   celery:
     build: .
     command: celery -A config worker
+    links:
+      - redis
     depends_on:
       - redis
+      - app
 

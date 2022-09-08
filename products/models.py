@@ -59,7 +59,7 @@ class Product(models.Model):
         ('Publication off', 'Publication off')
     ]
 
-    user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name='Владелец')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name='Владелец', related_name='products')
     category = models.ForeignKey(Category, on_delete=models.CASCADE, verbose_name='Подкатегория',
                                  related_name='product')
     manufacturer = models.CharField(max_length=200, verbose_name='Производитель', null=True, blank=True)
