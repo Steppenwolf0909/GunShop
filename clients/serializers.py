@@ -12,13 +12,14 @@ class ReviewSerializer(serializers.ModelSerializer):
 
 class SimpleUserSerializer(serializers.ModelSerializer):  # для отображения в карточках товаров
     rep = serializers.SerializerMethodField()
+    review = ReviewSerializer(many=True)
 
     def get_rep(self, obj):
         return obj.rep
 
     class Meta:
         model = User
-        fields = ('first_name', 'last_name', 'call_sign', 'avatar', 'rep')
+        fields = ('first_name', 'last_name', 'call_sign', 'avatar', 'rep', 'review')
 
 
 class UserSerializer(serializers.ModelSerializer):

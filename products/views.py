@@ -88,7 +88,7 @@ class DeleteFavoriteAPIView(generics.DestroyAPIView):
 class CreateProductAPIView(generics.GenericAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = serializers.ProductCardSerializer
-
+    #TODO: добавление в кэш
     def post(self, request, *args, **kwargs):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -159,7 +159,7 @@ class DetailProductAPIView(generics.RetrieveAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = serializers.DetailProductsSerializer
     queryset = models.Product.objects.all()
-
+    #TODO: add redis
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
         serializer = self.get_serializer(instance)
@@ -172,12 +172,14 @@ class GetAssetTemplate(generics.ListAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = serializers.AssetTemplateSerializer
 
+    # TODO: add redis
     def get_queryset(self):
         cat = models.Category.objects.get(id=self.kwargs['category_id'])
         return models.AssetTemplate.objects.filter(category=cat)
 
 
 class GetCategories(generics.ListAPIView):
+    # TODO: add redis
     permission_classes = (permissions.AllowAny,)
     serializer_class = serializers.CategorySerializer
     queryset = models.Category.objects.all()

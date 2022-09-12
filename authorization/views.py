@@ -27,6 +27,7 @@ class SendCodeView(generics.GenericAPIView):
         else:
             try:
                 user = User.objects.get(email__icontains=login)
+                # TODO: async_to_sync
                 send_mail_code(user)
                 return JsonResponse(
                     dict(
@@ -60,6 +61,7 @@ class CheckMail(generics.GenericAPIView):
                 status=status.HTTP_202_ACCEPTED
             )
         except ObjectDoesNotExist:
+            #TODO: async_to_sync
             check_mail(mail=mail)
             return JsonResponse(dict(
                 message=f'Message sended'
@@ -82,6 +84,7 @@ class ConfirmMail(generics.GenericAPIView):
             new_user = User(email=mail)
             new_user.set_password(str(code))
             new_user.save()
+            # TODO: async_to_sync
             success_verify_email(mail)
             return JsonResponse(dict(
                 message='Mail confirmed'

@@ -12,7 +12,7 @@ from .permission import IsOwner
 # получение самого себя после авторизации
 class GetSelf(APIView):
     permission_classes = (permissions.IsAuthenticated,)
-
+    #TODO: add redis
     def get(self, request):
         serializer = serializers.DetailUserSerializer(request.user, many=False)
         return Response(serializer.data)
@@ -34,6 +34,7 @@ class CreateReviewView(generics.CreateAPIView):
 
 # карточка пользователя для других пользователей
 class GetDetailUser(generics.RetrieveAPIView):
+    # TODO: add redis
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = serializers.DetailUserSerializer
     queryset = User.objects.all()
