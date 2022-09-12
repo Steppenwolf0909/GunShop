@@ -4,10 +4,10 @@
 from django.contrib.auth.base_user import AbstractBaseUser
 from django.contrib.auth.models import PermissionsMixin
 from django.db import models
+from django.db.models import Avg
 from django.utils.translation import gettext_lazy as _
 
 from .managers import UserManager
-
 
 
 class User(AbstractBaseUser, PermissionsMixin):
@@ -23,8 +23,6 @@ class User(AbstractBaseUser, PermissionsMixin):
     )
     avatar = models.ImageField(upload_to=f'files/avatars/', verbose_name='Аватар', null=True, blank=True)
     call_sign = models.CharField(max_length=200, verbose_name='Позывной', null=True, blank=True)
-    rep = models.DecimalField(default=0, max_digits=2, decimal_places=1, null=True, blank=True,
-                              verbose_name='Репутация')
     tg = models.CharField(max_length=200, verbose_name='Телеграмм', null=True, blank=True)
     vk = models.CharField(max_length=200, verbose_name='ВКонтакте', null=True, blank=True)
 
@@ -53,6 +51,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     def __str__(self):
         return self.email
 
+    @property
+    def rep(self):
+        return self.review.aggregate(Avg('estimate'))['estimate__avg']
 
 
 class Review(models.Model):

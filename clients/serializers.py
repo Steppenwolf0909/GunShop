@@ -10,7 +10,25 @@ class ReviewSerializer(serializers.ModelSerializer):
         fields = ('__all__')
 
 
+class SimpleUserSerializer(serializers.ModelSerializer):  # для отображения в карточках товаров
+    rep = serializers.SerializerMethodField()
+
+    def get_rep(self, obj):
+        return obj.rep
+
+    class Meta:
+        model = User
+        fields = ('first_name', 'last_name', 'call_sign', 'avatar', 'rep')
+
+
 class UserSerializer(serializers.ModelSerializer):
+    products = ShortProductSerializer(many=True)
+    review = ReviewSerializer(many=True)
+    rep = serializers.SerializerMethodField()
+
+    def get_rep(self, obj):
+        return obj.rep
+
     class Meta:
         model = User
         exclude = ('password', 'is_staff', 'is_active', 'groups', 'user_permissions', 'is_superuser')
@@ -18,10 +36,15 @@ class UserSerializer(serializers.ModelSerializer):
 
 class DetailUserSerializer(serializers.ModelSerializer):
     products = ShortProductSerializer(many=True)
-    history_product = HistorySerializer(many=True)
-    favorite_product = FavoriteSerializer(many=True)
-    review = ReviewSerializer()
+    review = ReviewSerializer(many=True)
+    history_user = HistorySerializer(many=True)
+    favortie_user = FavoriteSerializer(many=True)
+
+    rep = serializers.SerializerMethodField()
+
+    def get_rep(self, obj):
+        return obj.rep
 
     class Meta:
         model = User
-        exclude = ('password', 'is_staff', 'is_active', 'groups', 'user_permissions', 'is_superuser',)
+        exclude = ('password', 'is_staff', 'is_active', 'groups', 'user_permissions', 'is_superuser')

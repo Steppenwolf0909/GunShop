@@ -1,43 +1,39 @@
 from rest_framework import permissions
+from rest_framework.response import Response
+from rest_framework.views import APIView
 from rest_framework.viewsets import generics
 
 from . import serializers
-from products import serializers as product_serializers
 # Create your views here.
 from .models import User, Review
-from products.models import Product
-from products.serializers import ShortProductWithStatusSerializer
-from django.core.cache import cache
-from django.conf import settings
-from django.views.decorators.cache import cache_page
-from django.utils.decorators import method_decorator
-from django.core import serializers as core_serializers
-from django.http import HttpResponse
+from .permission import IsOwner
 
 
-class RetriveUpdateUserView(generics.RetrieveUpdateAPIView):
+# получение самого себя после авторизации
+class GetSelf(APIView):
     permission_classes = (permissions.IsAuthenticated,)
+
+    def get(self, request):
+        serializer = serializers.DetailUserSerializer(request.user, many=False)
+        return Response(serializer.data)
+
+
+# редактирование только САМОГО СЕБЯ!!!
+class UpdateUserView(generics.UpdateAPIView):
+    permission_classes = (permissions.IsAuthenticated, IsOwner)
     serializer_class = serializers.UserSerializer
     queryset = User.objects.all()
 
 
-# class ListUserView(generics.ListAPIView):
-#     serializer_class = serializers.UserSerializer
-#     queryset = User.objects.all()
-
-
-class GetUserProductsView(generics.ListAPIView):
-    serializer_class = ShortProductWithStatusSerializer
-
-    def get_queryset(self):
-        return Product.objects.filter(user_id=self.kwargs['pk'])
-
-
+# создать отзыв
 class CreateReviewView(generics.CreateAPIView):
+    permission_classes = (permissions.IsAuthenticated,)
     serializer_class = serializers.ReviewSerializer
     queryset = Review.objects.all()
 
 
+# карточка пользователя для других пользователей
 class GetDetailUser(generics.RetrieveAPIView):
+    permission_classes = (permissions.IsAuthenticated,)
     serializer_class = serializers.DetailUserSerializer
     queryset = User.objects.all()
