@@ -72,7 +72,7 @@ class DetailProductsSerializer(serializers.ModelSerializer):
     photo = PhotoSerializer(many=True)
     parent_product = ShortProductSerializer()
     category = CategorySerializer()
-    assets = ValueAssetsSerializer(many=True)
+    valueassets = ValueAssetsSerializer(many=True)
 
     class Meta:
         model = models.Product
@@ -87,7 +87,7 @@ class ProductCardSerializer(serializers.Serializer):
     price = serializers.IntegerField(required=True)
     description = serializers.CharField(required=False, max_length=2000)
     location = serializers.CharField(required=False, max_length=200)
-    parent_product = serializers.PrimaryKeyRelatedField(queryset=models.Product.objects.all(), required=False)
+    parent_product = serializers.PrimaryKeyRelatedField(queryset=models.Product.objects.all(), required=False, allow_null=True)
 
 
 class AssetTemplateSerializer(serializers.ModelSerializer):
@@ -119,7 +119,7 @@ class SearchingSerializer(serializers.Serializer):
 
 
 class FavoriteSerializer(serializers.ModelSerializer):
-    products = ShortProductWithStatusSerializer()
+    product = ShortProductWithStatusSerializer()
 
     class Meta:
         model = models.Favorites
@@ -127,7 +127,7 @@ class FavoriteSerializer(serializers.ModelSerializer):
 
 
 class HistorySerializer(serializers.ModelSerializer):
-    products = ShortProductWithStatusSerializer()
+    product = ShortProductWithStatusSerializer()
 
     class Meta:
         model = models.History

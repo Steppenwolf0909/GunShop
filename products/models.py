@@ -115,7 +115,7 @@ class Asset(models.Model):
     slug = models.CharField(max_length=200, null=True)
     data_type = models.ForeignKey(AssetsDataType, on_delete=models.CASCADE, verbose_name='Тип данных', null=True, blank=True)
     options = ArrayField(
-        models.CharField(max_length=20, verbose_name='Вариант значения', blank=True, null=True)
+        models.CharField(max_length=20, verbose_name='Вариант значения', blank=True, null=True), verbose_name='Вариант значения',  blank=True, null=True
     )
 
     def __str__(self):
@@ -136,11 +136,11 @@ class AssetTemplate(models.Model):
     class Meta:
         verbose_name = 'Набор характеристик для категории'
         verbose_name_plural = 'Наборы характеристик для категорий'
-
+#TODO: сделать сигнал на наследование характеристик от родительской категории
 
 
 class ValueAsset(models.Model):
-    product = models.ForeignKey(Product, on_delete=models.CASCADE, verbose_name='Продукт')
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, verbose_name='Продукт', related_name="valueassets")
     asset = models.ForeignKey(Asset, on_delete=models.CASCADE, verbose_name='Характеристика')
     value = models.CharField(max_length=512, verbose_name='Значение характеристики', null=True, blank=True)
 

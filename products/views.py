@@ -1,20 +1,21 @@
-from django.db.models import Q, F
+from django.db.models import Q
+from django_filters import rest_framework as djfilters
+from rest_framework import filters as sFilters
 from rest_framework import permissions
 from rest_framework import status
 from rest_framework import views
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.viewsets import generics
-from rest_framework.pagination import PageNumberPagination
-from django.core import serializers as core_serializers
+
+from . import filters
 from . import models
 from . import serializers
-from rest_framework import filters as sFilters
-from . import filters
-from django_filters import rest_framework as djfilters
-import json
+
 
 class PagesPagination(PageNumberPagination):
     page_size = 10
+
 
 class SearchResultsView(generics.ListAPIView):
     pagination_class = PagesPagination
@@ -88,11 +89,13 @@ class DeleteFavoriteAPIView(generics.DestroyAPIView):
 class CreateProductAPIView(generics.GenericAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = serializers.ProductCardSerializer
-    #TODO: добавление в кэш
+
+    # TODO: добавление в кэш
     def post(self, request, *args, **kwargs):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
         return update_or_create_product(serializer, request.user)
+
 
 class UpdateProductAPIView(views.APIView):
     permission_classes = (permissions.IsAuthenticated,)
@@ -136,10 +139,10 @@ def update_or_create_product(serializer, user, product_id=None):
         )
         if 'assets' in serializer.validated_data:
             update_or_create_assets(serializer.validated_data['assets'], product)
-        return Response(data=json.loads(core_serializers.serialize('json', [product])), status=status.HTTP_201_CREATED)
+        serializer = serializers.DetailProductsSerializer(product, many=False)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
     except:
         return Response("Error in creating/updating product", status=status.HTTP_400_BAD_REQUEST)
-
 
 
 class DeleteProductAPIView(generics.DestroyAPIView):
@@ -159,7 +162,8 @@ class DetailProductAPIView(generics.RetrieveAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = serializers.DetailProductsSerializer
     queryset = models.Product.objects.all()
-    #TODO: add redis
+
+    # TODO: add redis
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
         serializer = self.get_serializer(instance)
@@ -195,5 +199,3 @@ class DeletePhotoAPIView(generics.DestroyAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     queryset = models.Photo.objects.all()
     serializer_class = serializers.PhotoSerializer
-
-
