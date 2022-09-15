@@ -9,7 +9,7 @@ services:
              python manage.py migrate &&
              python manage.py runserver 0.0.0.0:8888"
     ports:
-      - 8000:8000
+      - "8500:8000"
     env_file:
       - .env
     volumes:
@@ -29,12 +29,12 @@ services:
       - ./data:/var/lib/postgresql/data1
       - ./data/dump/dump:/docker-entrypoint-initdb.b
     ports:
-      - 5432:5432
+      - "5500:5432"
 
   redis:
     image: redis:alpine
     ports:
-      - 6379:6500
+      - "6500:6379"
 
   celery:
     build: .
