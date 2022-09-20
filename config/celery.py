@@ -12,6 +12,6 @@ app.autodiscover_tasks()
 
 
 @app.task(name="send_db_mail")
-def send_async_mail(templ, recipient, context):
-    mail.send_mail(templ, context, EMAIL_HOST_USER, [recipient], fail_silently=False)
+def send_async_mail(sub, html_message, plain_msg, recipient):
+    mail.send_mail(sub, plain_msg, EMAIL_HOST_USER, [recipient], html_message=html_message, fail_silently=False)
 
