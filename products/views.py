@@ -21,7 +21,7 @@ class SearchResultsView(generics.ListAPIView):
     pagination_class = PagesPagination
     queryset = models.Product.objects.filter(status='Active')
     model = models.Product
-    serializer_class = serializers.ProductSerializer
+    serializer_class = serializers.ShortProductSerializer
     filter_backends = [sFilters.SearchFilter]
     search_fields = ['name', 'description', 'manufacturer', 'category__name']
 
@@ -124,26 +124,33 @@ def update_or_create_assets(assets, product):
 
 def update_or_create_product(serializer, user, product_id=None):
     try:
-        product, created = models.Product.objects.update_or_create(
-            id=product_id,
-            defaults={
-                "user": user,
-                "manufacturer": serializer.validated_data['manufacturer'],
-                "name": serializer.validated_data['name'],
-                "price": serializer.validated_data['price'],
-                "description": serializer.validated_data['description'],
-                "category": serializer.validated_data['category'],
-                "parent_product": serializer.validated_data['parent_product'],
-                "location": serializer.validated_data['location'],
-            }
-        )
-        if 'assets' in serializer.validated_data:
-            update_or_create_assets(serializer.validated_data['assets'], product)
-        serializer = serializers.DetailProductsSerializer(product, many=False)
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
+        if product_id is not None:
+            is_avalaible_add_product = increase_ads_count(user)
+        else:
+            is_avalaible_add_product = True
+        if is_avalaible_add_product:
+            product, created = models.Product.objects.update_or_create(
+                id=product_id,
+                defaults={
+                    "user": user,
+                    "manufacturer": serializer.validated_data['manufacturer'],
+                    "name": serializer.validated_data['name'],
+                    "price": serializer.validated_data['price'],
+                    "description": serializer.validated_data['description'],
+                    "category": serializer.validated_data['category'],
+                    "parent_product": serializer.validated_data['parent_product'],
+                    "location": serializer.validated_data['location'],
+                }
+            )
+            if 'assets' in serializer.validated_data:
+                update_or_create_assets(serializer.validated_data['assets'], product)
+            serializer = serializers.DetailProductsSerializer(product, many=False)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
     except:
         return Response("Error in creating/updating product", status=status.HTTP_400_BAD_REQUEST)
 
+def increase_ads_count(user):
+    return True
 
 class DeleteProductAPIView(generics.DestroyAPIView):
     permission_classes = (permissions.IsAuthenticated,)
