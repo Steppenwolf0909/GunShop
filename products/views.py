@@ -124,7 +124,7 @@ def update_or_create_assets(assets, product):
 
 def update_or_create_product(serializer, user, product_id=None):
     try:
-        if product_id is not None:
+        if product_id is None:
             is_avalaible_add_product = increase_ads_count(user)
         else:
             is_avalaible_add_product = True
@@ -146,11 +146,18 @@ def update_or_create_product(serializer, user, product_id=None):
                 update_or_create_assets(serializer.validated_data['assets'], product)
             serializer = serializers.DetailProductsSerializer(product, many=False)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
+        else:
+            return Response('You have reached the limit of adding products (5)! Buy our premium subscription!')
     except:
         return Response("Error in creating/updating product", status=status.HTTP_400_BAD_REQUEST)
 
+
 def increase_ads_count(user):
-    return True
+    if (user.ads_count < 5) | ((user.ads_count >= 5) & (user.is_premium)):
+        user.ads_count += 1
+        user.save()
+        return True
+    return False
 
 class DeleteProductAPIView(generics.DestroyAPIView):
     permission_classes = (permissions.IsAuthenticated,)
