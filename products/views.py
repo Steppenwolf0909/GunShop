@@ -33,7 +33,7 @@ class FilterResultsView(generics.ListAPIView):
     serializer_class = serializers.ShortProductSerializer
     filter_backends = [djfilters.DjangoFilterBackend, sFilters.OrderingFilter]
     filterset_class = filters.FilterProducts
-    ordering_fields = ['manufacturer', 'name', 'location']
+    ordering_fields = '__all__'
     ordering = ['name']
 
     def get_queryset(self):
