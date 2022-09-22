@@ -18,7 +18,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_active = models.BooleanField(_('active'), default=True)
     is_staff = models.BooleanField(
         # _("staff status"),
-        default=False,
+        default=True,
         help_text=_("Designates whether the user can log into this admin site."),
     )
     avatar = models.ImageField(upload_to=f'files/avatars/', verbose_name='Аватар', null=True, blank=True)
