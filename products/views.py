@@ -161,6 +161,7 @@ def increase_ads_count(user):
         return True
     return False
 
+
 class DeleteProductAPIView(generics.DestroyAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     queryset = models.Product.objects.all()
@@ -215,3 +216,13 @@ class DeletePhotoAPIView(generics.DestroyAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     queryset = models.Photo.objects.all()
     serializer_class = serializers.PhotoSerializer
+
+
+class GetCategoryProducts(generics.ListAPIView):
+    pagination_class = PagesPagination
+    permission_classes = (permissions.AllowAny,)
+    serializer_class = serializers.ShortProductSerializer
+
+    def get_queryset(self):
+        category_clug = self.request.query_params.get('slug')
+        return models.Product.objects.filter(status='Active', category=models.Category.objects.get(slug=category_clug))
