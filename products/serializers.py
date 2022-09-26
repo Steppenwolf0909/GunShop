@@ -1,8 +1,6 @@
 from rest_framework import serializers
 
-import clients
 from . import models
-
 
 
 class ProductSerializer(serializers.ModelSerializer):
@@ -22,7 +20,7 @@ class ShortProductSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = models.Product
-        fields = ('name', 'manufacturer', 'price', 'location', 'photo')
+        fields = ('id', 'name', 'manufacturer', 'price', 'location', 'photo', 'views_count', 'created')
 
 
 class ShortProductWithStatusSerializer(ShortProductSerializer):
@@ -87,7 +85,8 @@ class ProductCardSerializer(serializers.Serializer):
     price = serializers.IntegerField(required=True)
     description = serializers.CharField(required=False, max_length=2000)
     location = serializers.CharField(required=False, max_length=200)
-    parent_product = serializers.PrimaryKeyRelatedField(queryset=models.Product.objects.all(), required=False, allow_null=True)
+    parent_product = serializers.PrimaryKeyRelatedField(queryset=models.Product.objects.all(), required=False,
+                                                        allow_null=True)
 
 
 class AssetTemplateSerializer(serializers.ModelSerializer):
