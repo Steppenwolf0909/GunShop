@@ -227,7 +227,7 @@ os.environ["DJANGO_ALLOW_ASYNC_UNSAFE"] = "true"
 CACHES = {
     'default': {
         'BACKEND': 'django_redis.cache.RedisCache',
-        'LOCATION': 'redis://127.0.0.1:6500/',
+        'LOCATION': f'redis://{env("REDIS_HOST")}:6500/',
         'OPTIONS': {
             'CLIENT_CLASS': 'django_redis.client.DefaultClient',
         }
