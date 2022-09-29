@@ -12,6 +12,7 @@ from . import filters
 from . import models
 from . import serializers
 from . import pr_cl_serializers
+from config import settings
 
 
 class PagesPagination(PageNumberPagination):
@@ -74,13 +75,15 @@ class ListFavoriteAPIView(generics.ListAPIView):
         return models.Favorites.objects.filter(user=user)
 
 
+# TODO: не отображает id user
 class CreateFavoriteAPIView(generics.CreateAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     queryset = models.Favorites.objects.all()
     serializer_class = serializers.FavoriteSerializer
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+        product = models.Product.objects.filter(id=self.request.data["product"]).first()
+        serializer.save(user=self.request.user, product=product)
 
 
 class DeleteFavoriteAPIView(generics.DestroyAPIView):
@@ -93,7 +96,6 @@ class CreateProductAPIView(generics.GenericAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = serializers.ProductCardSerializer
 
-    # TODO: добавление в кэш   (УВЕРЕН?)
     def post(self, request, *args, **kwargs):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -147,16 +149,17 @@ def update_or_create_product(serializer, user, product_id=None):
             )
             if 'assets' in serializer.validated_data:
                 update_or_create_assets(serializer.validated_data['assets'], product)
-            serializer = serializers.DetailProductsSerializer(product, many=False)
+            serializer = pr_cl_serializers.DetailProductsSerializer(product, many=False)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         else:
-            return Response('You have reached the limit of adding products (5)! Buy our premium subscription!')
+            return Response('You have reached the limit of adding products (5)! Buy our premium subscription!',
+                            status=status.HTTP_402_PAYMENT_REQUIRED)
     except:
         return Response("Error in creating/updating product", status=status.HTTP_400_BAD_REQUEST)
 
 
 def increase_ads_count(user):
-    if (user.ads_count < 5) | ((user.ads_count >= 5) & (user.is_premium)):
+    if (user.ads_count < int(settings.ADS_LIMIT)) | ((user.ads_count >= int(settings.ADS_LIMIT)) & (user.is_premium)):
         user.ads_count += 1
         user.save()
         return True

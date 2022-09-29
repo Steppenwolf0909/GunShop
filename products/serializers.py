@@ -119,11 +119,11 @@ class SearchingSerializer(serializers.Serializer):
 
 
 class FavoriteSerializer(serializers.ModelSerializer):
-    product = ShortProductWithStatusSerializer()
+    # product = ShortProductWithStatusSerializer()
 
     class Meta:
         model = models.Favorites
-        fields = '__all__'
+        exclude = ('user',)
 
 
 class HistorySerializer(serializers.ModelSerializer):

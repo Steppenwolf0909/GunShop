@@ -30,6 +30,10 @@ class CreateReviewView(generics.CreateAPIView):
     serializer_class = serializers.ReviewSerializer
     queryset = Review.objects.all()
 
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+
 
 # карточка пользователя для других пользователей
 class GetDetailUser(generics.RetrieveAPIView):

@@ -27,6 +27,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     vk = models.CharField(max_length=200, verbose_name='ВКонтакте', null=True, blank=True)
     is_premium = models.BooleanField(default=False, verbose_name='Подписка')
     ads_count = models.IntegerField(default=0, verbose_name='Количество объявлений')
+    city = models.CharField(max_length=100, verbose_name='Город', null=True, blank=True)
 
     objects = UserManager()
 
