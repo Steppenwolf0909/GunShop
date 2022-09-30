@@ -4,7 +4,7 @@ from PIL import Image
 from django.core.files import File
 from django.db import models
 # Create your models here.
-from django.db.models.signals import post_save, pre_delete
+from django.db.models.signals import post_save, pre_delete, pre_save
 from django.dispatch import receiver
 from config import settings
 from django.contrib.postgres.fields import ArrayField
@@ -45,11 +45,6 @@ class Photo(models.Model):
         self.file = new_image
         super().save(*args, **kwargs)
 
-STATUS = [
-    ('Active', 'Active'),
-    ('Sold', 'Sold'),
-    ('Publication off', 'Publication off')
-]
 
 class Product(models.Model):
     STATUS = [
@@ -136,7 +131,19 @@ class AssetTemplate(models.Model):
     class Meta:
         verbose_name = 'Набор характеристик для категории'
         verbose_name_plural = 'Наборы характеристик для категорий'
-#TODO: сделать сигнал на наследование характеристик от родительской категории
+
+@receiver(post_save, sender=Category)
+def create_child_asset_template(sender, instance, created, **kwargs):
+    if created and instance.parent_category:
+        assetTemplates = AssetTemplate.objects.filter(category__id=instance.parent_category.id)
+        for template in assetTemplates:
+            AssetTemplate.objects.create(
+                asset=template.asset,
+                category=instance
+            )
+
+
+
 
 
 class ValueAsset(models.Model):

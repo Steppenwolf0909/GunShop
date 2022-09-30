@@ -14,11 +14,9 @@ urlpatterns = [
     path('create_product/', cache_page(60*10)(views.CreateProductAPIView.as_view()), name='create_product'),
     path('delete_product/<int:pk>/', views.DeleteProductAPIView.as_view(), name='delete_product'),
     path('update_product/<int:pk>/', views.UpdateProductAPIView.as_view(), name='delete_product'),
-    path('get_asset_template/<int:category_id>/', cache_page(60*100)(views.GetAssetTemplate.as_view()), name='asset_template'),
+    path('get_asset_template/<int:pk>/', cache_page(60*100)(views.GetAssetTemplate.as_view()), name='asset_template'),
     path('get_categories/', cache_page(60*100)(views.GetCategories.as_view()), name='get_categories'),
     path('add_photo/', views.AddPhotoAPIView.as_view(), name='add_photo'),
     path('delete_photo/<int:pk>/', views.DeletePhotoAPIView.as_view(), name='delete_photo'),
     path('get_category_products/', cache_page(60*100)(views.GetCategoryProducts.as_view()), name='get_category_products'),
-
-
 ]

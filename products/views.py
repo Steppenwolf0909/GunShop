@@ -75,11 +75,10 @@ class ListFavoriteAPIView(generics.ListAPIView):
         return models.Favorites.objects.filter(user=user)
 
 
-# TODO: не отображает id user
 class CreateFavoriteAPIView(generics.CreateAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     queryset = models.Favorites.objects.all()
-    serializer_class = serializers.FavoriteSerializer
+    serializer_class = serializers.CreateFavoriteSerializer
 
     def perform_create(self, serializer):
         product = models.Product.objects.filter(id=self.request.data["product"]).first()
@@ -89,7 +88,7 @@ class CreateFavoriteAPIView(generics.CreateAPIView):
 class DeleteFavoriteAPIView(generics.DestroyAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     queryset = models.Favorites.objects.all()
-    serializer_class = serializers.FavoriteSerializer
+    serializer_class = serializers.CreateFavoriteSerializer
 
 
 class CreateProductAPIView(generics.GenericAPIView):
@@ -195,10 +194,11 @@ class DetailProductAPIView(generics.RetrieveAPIView):
 class GetAssetTemplate(generics.ListAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = serializers.AssetTemplateSerializer
+    queryset = models.AssetTemplate.objects.all()
 
-    def get_queryset(self):
-        cat = models.Category.objects.get(id=self.kwargs['category_id'])
-        return models.AssetTemplate.objects.filter(category=cat)
+    # def get_queryset(self):
+    #     cat = models.Category.objects.get(id=self.kwargs['category_id'])
+    #     return models.AssetTemplate.objects.filter(category=cat)
 
 
 class GetCategories(generics.ListAPIView):
