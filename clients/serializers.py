@@ -7,7 +7,7 @@ from products.serializers import ShortProductSerializer, HistorySerializer, Favo
 class ReviewSerializer(serializers.ModelSerializer):
     class Meta:
         model = Review
-        fields = ('__all__')
+        exclude = ('user',)
 
 
 class SimpleUserSerializer(serializers.ModelSerializer):  # для отображения в карточках товаров
@@ -19,7 +19,7 @@ class SimpleUserSerializer(serializers.ModelSerializer):  # для отобра�
 
     class Meta:
         model = User
-        fields = ('first_name', 'last_name', 'call_sign', 'avatar', 'rep', 'review')
+        fields = ('first_name', 'last_name', 'call_sign', 'avatar', 'rep', 'review', 'city')
 
 
 class UserSerializer(serializers.ModelSerializer):

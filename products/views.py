@@ -12,6 +12,7 @@ from . import filters
 from . import models
 from . import serializers
 from . import pr_cl_serializers
+from config import settings
 
 
 class PagesPagination(PageNumberPagination):
@@ -77,23 +78,23 @@ class ListFavoriteAPIView(generics.ListAPIView):
 class CreateFavoriteAPIView(generics.CreateAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     queryset = models.Favorites.objects.all()
-    serializer_class = serializers.FavoriteSerializer
+    serializer_class = serializers.CreateFavoriteSerializer
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+        product = models.Product.objects.filter(id=self.request.data["product"]).first()
+        serializer.save(user=self.request.user, product=product)
 
 
 class DeleteFavoriteAPIView(generics.DestroyAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     queryset = models.Favorites.objects.all()
-    serializer_class = serializers.FavoriteSerializer
+    serializer_class = serializers.CreateFavoriteSerializer
 
 
 class CreateProductAPIView(generics.GenericAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = serializers.ProductCardSerializer
 
-    # TODO: добавление в кэш   (УВЕРЕН?)
     def post(self, request, *args, **kwargs):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -147,16 +148,17 @@ def update_or_create_product(serializer, user, product_id=None):
             )
             if 'assets' in serializer.validated_data:
                 update_or_create_assets(serializer.validated_data['assets'], product)
-            serializer = serializers.DetailProductsSerializer(product, many=False)
+            serializer = pr_cl_serializers.DetailProductsSerializer(product, many=False)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         else:
-            return Response('You have reached the limit of adding products (5)! Buy our premium subscription!')
+            return Response('You have reached the limit of adding products (5)! Buy our premium subscription!',
+                            status=status.HTTP_402_PAYMENT_REQUIRED)
     except:
         return Response("Error in creating/updating product", status=status.HTTP_400_BAD_REQUEST)
 
 
 def increase_ads_count(user):
-    if (user.ads_count < 5) | ((user.ads_count >= 5) & (user.is_premium)):
+    if (user.ads_count < int(settings.ADS_LIMIT)) | ((user.ads_count >= int(settings.ADS_LIMIT)) & (user.is_premium)):
         user.ads_count += 1
         user.save()
         return True
@@ -192,10 +194,11 @@ class DetailProductAPIView(generics.RetrieveAPIView):
 class GetAssetTemplate(generics.ListAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = serializers.AssetTemplateSerializer
+    queryset = models.AssetTemplate.objects.all()
 
-    def get_queryset(self):
-        cat = models.Category.objects.get(id=self.kwargs['category_id'])
-        return models.AssetTemplate.objects.filter(category=cat)
+    # def get_queryset(self):
+    #     cat = models.Category.objects.get(id=self.kwargs['category_id'])
+    #     return models.AssetTemplate.objects.filter(category=cat)
 
 
 class GetCategories(generics.ListAPIView):

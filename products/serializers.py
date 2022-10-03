@@ -1,5 +1,4 @@
 from rest_framework import serializers
-# from clients.serializers import SimpleUserSerializer
 from . import models
 
 
@@ -27,7 +26,6 @@ class ShortProductWithStatusSerializer(ShortProductSerializer):
     class Meta:
         model = models.Product
         fields = ShortProductSerializer.Meta.fields + ('status',)
-
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -64,18 +62,6 @@ class ValueAssetsSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.ValueAsset
         fields = '__all__'
-
-
-# class DetailProductsSerializer(serializers.ModelSerializer):
-#     # user = 'clients.serializers.UserSerializer()'
-#     photo = PhotoSerializer(many=True)
-#     parent_product = ShortProductSerializer()
-#     category = CategorySerializer()
-#     valueassets = ValueAssetsSerializer(many=True)
-#
-#     class Meta:
-#         model = models.Product
-#         fields = '__all__'
 
 
 class ProductCardSerializer(serializers.Serializer):
@@ -123,7 +109,13 @@ class FavoriteSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = models.Favorites
-        fields = '__all__'
+        exclude = ('user',)
+
+
+class CreateFavoriteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = models.Favorites
+        exclude = ('user',)
 
 
 class HistorySerializer(serializers.ModelSerializer):
