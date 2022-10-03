@@ -1,4 +1,5 @@
 from rest_framework import serializers
+
 from . import models
 
 
@@ -19,7 +20,7 @@ class ShortProductSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = models.Product
-        fields = ('id', 'name', 'manufacturer', 'price', 'location', 'photo', 'views_count', 'created')
+        fields = ('id', 'name', 'manufacturer', 'price', 'location', 'photo', 'views_count', 'created', 'status')
 
 
 class ShortProductWithStatusSerializer(ShortProductSerializer):
