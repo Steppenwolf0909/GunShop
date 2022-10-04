@@ -67,7 +67,7 @@ class Product(models.Model):
     location = models.CharField(max_length=2000, verbose_name='Местоположение объявления', null=True, blank=True)
     parent_product = models.ForeignKey('Product', on_delete=models.CASCADE, verbose_name='Продукт-родитель', blank=True,
                                        null=True)
-    status = models.CharField(max_length=20, choices=STATUS, default='Active')
+    status = models.CharField(max_length=20, choices=STATUS, default='moderation')
 
     def __str__(self):
         return f'{self.id} {self.user.email} {self.name}'
