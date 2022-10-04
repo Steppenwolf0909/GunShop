@@ -3,8 +3,20 @@ from rest_framework import serializers
 from clients.models import Review, User
 from products.serializers import ShortProductSerializer, HistorySerializer, FavoriteSerializer
 
+class UserNameSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['email', 'first_name', 'last_name']
+
 
 class ReviewSerializer(serializers.ModelSerializer):
+    user = UserNameSerializer()
+    class Meta:
+        model = Review
+        fields = '__all__'
+
+
+class SendReviewSerializer(serializers.ModelSerializer):
     class Meta:
         model = Review
         exclude = ('user',)
@@ -24,7 +36,7 @@ class SimpleUserSerializer(serializers.ModelSerializer):  # для отобра�
 
 class UserSerializer(serializers.ModelSerializer):
     products = ShortProductSerializer(many=True)
-    review = ReviewSerializer(many=True)
+    # review = ReviewSerializer(many=True)
     rep = serializers.SerializerMethodField()
 
     def get_rep(self, obj):
@@ -35,9 +47,9 @@ class UserSerializer(serializers.ModelSerializer):
         exclude = ('password', 'is_staff', 'is_active', 'groups', 'user_permissions', 'is_superuser')
 
 
-class DetailUserSerializer(serializers.ModelSerializer):
+class DetailUserYourselfSerializer(serializers.ModelSerializer):
     products = ShortProductSerializer(many=True)
-    review = ReviewSerializer(many=True)
+    about_me_reviews = serializers.SerializerMethodField()
     history_user = HistorySerializer(many=True)
     favortie_user = FavoriteSerializer(many=True)
 
@@ -45,6 +57,28 @@ class DetailUserSerializer(serializers.ModelSerializer):
 
     def get_rep(self, obj):
         return obj.rep
+
+    def get_about_me_reviews(self, obj):
+        return ReviewSerializer(Review.objects.filter(recipient=obj), many=True).data
+
+    class Meta:
+        model = User
+        exclude = ('password', 'is_staff', 'is_active', 'groups', 'user_permissions', 'is_superuser')
+
+
+class DetailUserSerializer(serializers.ModelSerializer):
+    products = ShortProductSerializer(many=True)
+    reviews = serializers.SerializerMethodField()
+    history_user = HistorySerializer(many=True)
+    favortie_user = FavoriteSerializer(many=True)
+
+    rep = serializers.SerializerMethodField()
+
+    def get_rep(self, obj, **kwargs):
+        return obj.rep
+
+    def get_reviews(self, obj):
+        return ReviewSerializer(Review.objects.filter(recipient=obj), many=True).data
 
     class Meta:
         model = User
