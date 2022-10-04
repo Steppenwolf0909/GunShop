@@ -207,8 +207,10 @@ class DetailProductAPIView(generics.RetrieveAPIView):
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
         serializer = self.get_serializer(instance)
-        history = models.History(product=instance, user=request.user)
-        history.save()
+        owner = models.Product.objects.filter(user=request.user, id=kwargs['pk'])
+        if not owner:
+            history = models.History(product=instance, user=request.user)
+            history.save()
         return Response(serializer.data)
 
 

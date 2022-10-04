@@ -18,6 +18,7 @@ class PhotoSerializer(serializers.ModelSerializer):
 
 class ShortProductSerializer(serializers.ModelSerializer):
     photo = PhotoSerializer(many=True)
+
     class Meta:
         model = models.Product
         fields = ('id', 'name', 'manufacturer', 'price', 'location', 'photo', 'views_count', 'created', 'status')
@@ -27,6 +28,7 @@ class ShortProductWithStatusSerializer(ShortProductSerializer):
     class Meta:
         model = models.Product
         fields = ShortProductSerializer.Meta.fields + ('status',)
+
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -106,11 +108,18 @@ class SearchingSerializer(serializers.Serializer):
 
 
 class FavoriteSerializer(serializers.ModelSerializer):
-    product = ShortProductWithStatusSerializer()
+    product = serializers.SerializerMethodField()
 
     class Meta:
         model = models.Favorites
         exclude = ('user',)
+
+    def get_product(self, obj):
+        products = models.Product.objects.filter(id=obj.product.id, status='Active')
+        if list(products):
+            return ShortProductWithStatusSerializer(products, many=True).data
+        else:
+            return None
 
 
 class CreateFavoriteSerializer(serializers.ModelSerializer):
@@ -120,8 +129,15 @@ class CreateFavoriteSerializer(serializers.ModelSerializer):
 
 
 class HistorySerializer(serializers.ModelSerializer):
-    product = ShortProductWithStatusSerializer()
+    product = serializers.SerializerMethodField()
 
     class Meta:
         model = models.History
         fields = '__all__'
+
+    def get_product(self, obj):
+        products = models.Product.objects.filter(id=obj.product.id, status='Active')
+        if list(products):
+            return ShortProductWithStatusSerializer(products, many=True).data
+        else:
+            return None
