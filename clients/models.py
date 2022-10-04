@@ -68,7 +68,7 @@ class Review(models.Model):
     estimate = models.IntegerField(verbose_name='Оценка', null=True, blank=False)
     text = models.CharField(max_length=2000, verbose_name='Отзыв', null=True, blank=True)
     created = models.DateTimeField(auto_now=True, verbose_name='Время создания')
-    recipient = models.ForeignKey(User, verbose_name='Получатель отзыва', on_delete=models.CASCADE, related_name='review_catcher')
+    recipient = models.ForeignKey(User, verbose_name='Получатель отзыва', on_delete=models.CASCADE, related_name='review_catcher', null=True)
 
     def __str__(self):
         return f'{self.user.email} {self.created}'
