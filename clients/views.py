@@ -7,14 +7,18 @@ from . import serializers
 # Create your views here.
 from .models import User, Review
 from .permission import IsOwner
+from django.core.exceptions import ValidationError
+from rest_framework import status
 
 
 # получение самого себя после авторизации
 class GetSelf(APIView):
     permission_classes = (permissions.IsAuthenticated,)
+
     def get(self, request):
-        serializer = serializers.DetailUserSerializer(request.user, many=False)
+        serializer = serializers.DetailUserYourselfSerializer(request.user, many=False)
         return Response(serializer.data)
+
 
 
 # редактирование только САМОГО СЕБЯ!!!
@@ -27,12 +31,21 @@ class UpdateUserView(generics.UpdateAPIView):
 # создать отзыв
 class CreateReviewView(generics.CreateAPIView):
     permission_classes = (permissions.IsAuthenticated,)
-    serializer_class = serializers.ReviewSerializer
+    serializer_class = serializers.SendReviewSerializer
     queryset = Review.objects.all()
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
 
+
+    def create(self, request):
+        try:
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            self.perform_create(serializer)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        except Exception as e:
+            return Response(str(e), status=status.HTTP_400_BAD_REQUEST)
 
 
 # карточка пользователя для других пользователей

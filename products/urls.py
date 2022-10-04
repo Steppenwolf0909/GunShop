@@ -4,7 +4,7 @@ from django.views.decorators.cache import cache_page
 
 
 urlpatterns = [
-    path('all/', cache_page(60*10)(views.ListProductsAPIView.as_view()), name='get_products'),
+    path('all/', views.ListProductsAPIView.as_view(), name='get_products'),
     path('detail/<str:pk>/', views.DetailProductAPIView.as_view(), name='detail_products'),
     path('', views.SearchResultsView.as_view(), name='search_results'),
     path('filter/', views.FilterResultsView.as_view(), name='search_results'),

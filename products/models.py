@@ -185,6 +185,14 @@ def delete_favorites(sender, instance, **kwargs):
     instance.product.save()
 
 
+@receiver(pre_save, sender=Favorites)
+def create_favorites(sender, instance, **kwargs):
+    favorite = sender.objects.filter(product=instance.product, user=instance.user).first()
+    if favorite is not None:
+        raise Exception('Error! You can not add one product to favourites twice!')
+
+
+
 class History(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, verbose_name='Продукт',
                                 related_name='history_product')

@@ -15,9 +15,9 @@ class PhotoSerializer(serializers.ModelSerializer):
         exclude = ('product',)
 
 
+
 class ShortProductSerializer(serializers.ModelSerializer):
     photo = PhotoSerializer(many=True)
-
     class Meta:
         model = models.Product
         fields = ('id', 'name', 'manufacturer', 'price', 'location', 'photo', 'views_count', 'created', 'status')

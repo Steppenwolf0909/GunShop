@@ -84,11 +84,28 @@ class CreateFavoriteAPIView(generics.CreateAPIView):
         product = models.Product.objects.filter(id=self.request.data["product"]).first()
         serializer.save(user=self.request.user, product=product)
 
+    def create(self, request):
+        try:
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            self.perform_create(serializer)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        except Exception as e:
+            return Response(str(e), status=status.HTTP_400_BAD_REQUEST)
+
 
 class DeleteFavoriteAPIView(generics.DestroyAPIView):
     permission_classes = (permissions.IsAuthenticated,)
-    queryset = models.Favorites.objects.all()
     serializer_class = serializers.CreateFavoriteSerializer
+
+    def get_queryset(self):
+        queryset = models.Favorites.objects.filter(product__id=self.kwargs['pk'], user=self.request.user).first()
+        return queryset
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_queryset()
+        self.perform_destroy(instance)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class CreateProductAPIView(generics.GenericAPIView):
