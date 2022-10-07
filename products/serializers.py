@@ -1,3 +1,4 @@
+import required
 from rest_framework import serializers
 from . import models
 
@@ -10,7 +11,7 @@ class ProductSerializer(serializers.ModelSerializer):
 
 class PhotoSerializer(serializers.ModelSerializer):
     file = serializers.SerializerMethodField()
-
+    # usrl = serializers.CharField(source='get_absolute_ur', read_only=True)
     class Meta:
         model = models.Photo
         exclude = ('product',)
@@ -113,18 +114,12 @@ class SearchingSerializer(serializers.Serializer):
 
 
 class FavoriteSerializer(serializers.ModelSerializer):
-    product = serializers.SerializerMethodField()
+    product = ShortProductWithStatusSerializer()
 
     class Meta:
         model = models.Favorites
         exclude = ('user',)
 
-    def get_product(self, obj):
-        products = models.Product.objects.filter(id=obj.product.id, status='Active')
-        if list(products):
-            return ShortProductWithStatusSerializer(products, many=True).data
-        else:
-            return None
 
 
 class CreateFavoriteSerializer(serializers.ModelSerializer):
@@ -134,15 +129,11 @@ class CreateFavoriteSerializer(serializers.ModelSerializer):
 
 
 class HistorySerializer(serializers.ModelSerializer):
-    product = serializers.SerializerMethodField()
+    product = ShortProductWithStatusSerializer()
 
     class Meta:
         model = models.History
         fields = '__all__'
 
-    def get_product(self, obj):
-        products = models.Product.objects.filter(id=obj.product.id, status='Active')
-        if list(products):
-            return ShortProductWithStatusSerializer(products, many=True).data
-        else:
-            return None
+
+

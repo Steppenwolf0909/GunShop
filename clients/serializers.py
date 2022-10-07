@@ -2,8 +2,8 @@ import required
 from rest_framework import serializers
 
 from clients.models import Review, User
-from products.models import History, Favorites
-from products.serializers import ShortProductSerializer, HistorySerializer, FavoriteSerializer
+from products.models import History, Favorites, Product
+from products.serializers import ShortProductSerializer, ShortProductWithStatusSerializer
 
 class UserNameSerializer(serializers.ModelSerializer):
     class Meta:
@@ -52,8 +52,8 @@ class UserSerializer(serializers.ModelSerializer):
 class DetailUserYourselfSerializer(serializers.ModelSerializer):
     products = ShortProductSerializer(many=True)
     about_me_reviews = serializers.SerializerMethodField()
-    history_user = HistorySerializer(many=True)
-    favortie_user = FavoriteSerializer(many=True)
+    history_products = serializers.SerializerMethodField()
+    favortie_products = serializers.SerializerMethodField()
 
     rep = serializers.SerializerMethodField()
 
@@ -63,6 +63,23 @@ class DetailUserYourselfSerializer(serializers.ModelSerializer):
     def get_about_me_reviews(self, obj):
         return ReviewSerializer(Review.objects.filter(recipient=obj), many=True).data
 
+    def get_history_products(self, obj):
+        histories = History.objects.filter(user=obj)
+        prods = []
+        for history in histories:
+            prod = Product.objects.filter(id=history.product.id, status='Active')
+            if list(prod):
+                prods.append(prod.first())
+        return ShortProductWithStatusSerializer(prods, many=True).data
+
+    def get_favortie_products(self, obj):
+        favourites = Favorites.objects.filter(user=obj)
+        prods = []
+        for favorite in favourites:
+            prod = Product.objects.filter(id=favorite.product.id, status='Active')
+            if list(prod):
+                prods.append(prod.first())
+        return ShortProductWithStatusSerializer(prods, many=True).data
 
     class Meta:
         model = User
@@ -72,9 +89,6 @@ class DetailUserYourselfSerializer(serializers.ModelSerializer):
 class DetailUserSerializer(serializers.ModelSerializer):
     products = ShortProductSerializer(many=True)
     reviews = serializers.SerializerMethodField()
-    history_user = HistorySerializer(many=True)
-    favortie_user = FavoriteSerializer(many=True)
-
     rep = serializers.SerializerMethodField()
 
     def get_rep(self, obj, **kwargs):
@@ -82,6 +96,7 @@ class DetailUserSerializer(serializers.ModelSerializer):
 
     def get_reviews(self, obj):
         return ReviewSerializer(Review.objects.filter(recipient=obj), many=True).data
+
 
     class Meta:
         model = User
