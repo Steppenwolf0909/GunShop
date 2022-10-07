@@ -1,5 +1,4 @@
 from rest_framework import serializers
-
 from . import models
 
 
@@ -10,9 +9,15 @@ class ProductSerializer(serializers.ModelSerializer):
 
 
 class PhotoSerializer(serializers.ModelSerializer):
+    file = serializers.SerializerMethodField()
+
     class Meta:
         model = models.Photo
         exclude = ('product',)
+
+    def get_file(self, obj):
+        request = self.context.get('request')
+        return request.build_absolute_uri(obj.file.url)
 
 
 

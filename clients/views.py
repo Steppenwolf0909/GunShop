@@ -16,7 +16,7 @@ class GetSelf(APIView):
     permission_classes = (permissions.IsAuthenticated,)
 
     def get(self, request):
-        serializer = serializers.DetailUserYourselfSerializer(request.user, many=False)
+        serializer = serializers.DetailUserYourselfSerializer(request.user, many=False, context={'request': request})
         return Response(serializer.data)
 
 

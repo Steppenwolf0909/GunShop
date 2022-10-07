@@ -1,3 +1,4 @@
+import required
 from rest_framework import serializers
 
 from clients.models import Review, User
@@ -7,7 +8,7 @@ from products.serializers import ShortProductSerializer, HistorySerializer, Favo
 class UserNameSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['email', 'first_name', 'last_name']
+        fields = ['email', 'first_name', 'last_name', 'avatar']
 
 
 class ReviewSerializer(serializers.ModelSerializer):
@@ -51,8 +52,7 @@ class UserSerializer(serializers.ModelSerializer):
 class DetailUserYourselfSerializer(serializers.ModelSerializer):
     products = ShortProductSerializer(many=True)
     about_me_reviews = serializers.SerializerMethodField()
-    history_user = HistorySerializer(many=True, required=False)
-    # history_user = serializers.SerializerMethodField(required=False)
+    history_user = HistorySerializer(many=True)
     favortie_user = FavoriteSerializer(many=True)
 
     rep = serializers.SerializerMethodField()
@@ -63,10 +63,6 @@ class DetailUserYourselfSerializer(serializers.ModelSerializer):
     def get_about_me_reviews(self, obj):
         return ReviewSerializer(Review.objects.filter(recipient=obj), many=True).data
 
-    # def get_history_user(self, obj):
-    #     history=History.objects.filter(user=obj)
-    #     print(history[2].product)
-    #     return history
 
     class Meta:
         model = User
