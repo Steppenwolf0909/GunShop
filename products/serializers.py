@@ -27,7 +27,24 @@ class ShortProductSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = models.Product
-        fields = ('id', 'name', 'manufacturer', 'price', 'location', 'photo', 'views_count', 'created', 'status')
+        fields = ('id', 'name', 'manufacturer', 'price', 'location', 'photo', 'views_count',
+                  'created', 'status')
+
+
+class AllProductSerializer(ShortProductSerializer):
+    is_favourite = serializers.SerializerMethodField()
+
+    class Meta:
+        model = models.Product
+        fields = ShortProductSerializer.Meta.fields + ('is_favourite',)
+
+    def get_is_favourite(self, obj):
+        favourite = models.Favorites.objects.filter(product=obj, user=self.context['request'].user)
+        if list(favourite):
+            return True
+        else:
+            return False
+
 
 
 class ShortProductWithStatusSerializer(ShortProductSerializer):

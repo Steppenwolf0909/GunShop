@@ -195,8 +195,9 @@ class DeleteProductAPIView(generics.DestroyAPIView):
 class ListProductsAPIView(generics.ListAPIView):
     pagination_class = PagesPagination
     permission_classes = (permissions.AllowAny,)
-    serializer_class = serializers.ShortProductSerializer
+    serializer_class = serializers.AllProductSerializer
     queryset = models.Product.objects.filter(status='Active')
+
 
 
 class DetailProductAPIView(generics.RetrieveAPIView):
