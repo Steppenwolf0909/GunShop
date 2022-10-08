@@ -1,4 +1,5 @@
 import required
+import serializer as serializer
 from rest_framework import serializers
 
 from clients.models import Review, User
@@ -38,7 +39,6 @@ class SimpleUserSerializer(serializers.ModelSerializer):  # для отобра�
 
 class UserSerializer(serializers.ModelSerializer):
     products = ShortProductSerializer(many=True)
-    # review = ReviewSerializer(many=True)
     rep = serializers.SerializerMethodField()
 
     def get_rep(self, obj):
@@ -47,6 +47,17 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         exclude = ('password', 'is_staff', 'is_active', 'groups', 'user_permissions', 'is_superuser')
+
+
+class UpdateUserSerializer(serializers.ModelSerializer):
+    email = serializers.CharField(required=False, max_length=100)
+    first_name = serializers.CharField(required=False, max_length=100)
+    last_name = serializers.CharField(required=False, max_length=100)
+    avatar = serializers.ImageField(required=False)
+    call_sign = serializers.CharField(required=False, max_length=100)
+    tg = serializers.CharField(required=False, max_length=100)
+    vk = serializers.CharField(required=False, max_length=100)
+    city = serializers.CharField(required=False, max_length=100)
 
 
 class DetailUserYourselfSerializer(serializers.ModelSerializer):

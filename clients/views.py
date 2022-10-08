@@ -9,14 +9,18 @@ from .models import User, Review
 from .permission import IsOwner
 from django.core.exceptions import ValidationError
 from rest_framework import status
-
+from django.core.cache import cache
 
 # получение самого себя после авторизации
 class GetSelf(APIView):
     permission_classes = (permissions.IsAuthenticated,)
 
     def get(self, request):
+        cache_data = cache.get('getself/' + str(request.user))
+        if cache.get('getself/' + str(request.user)):
+            return Response(cache_data)
         serializer = serializers.DetailUserYourselfSerializer(request.user, many=False, context={'request': request})
+        cache.set('getself/' + str(request.user), serializer.data)
         return Response(serializer.data)
 
 
