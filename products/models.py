@@ -106,7 +106,7 @@ class AssetsDataType(models.Model):
 
 class Asset(models.Model):
     name = models.CharField(max_length=200, verbose_name='Наименование характеристики', null=True)
-    measure_units = models.CharField(max_length=50, verbose_name='Единицы измерения', null=True, blank=True)
+    measure_units = models.CharField(max_length=60, verbose_name='Единицы измерения', null=True, blank=True)
     slug = models.CharField(max_length=200, null=True)
     data_type = models.ForeignKey(AssetsDataType, on_delete=models.CASCADE, verbose_name='Тип данных', null=True, blank=True)
     options = ArrayField(

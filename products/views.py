@@ -13,7 +13,7 @@ from . import models
 from . import serializers
 from . import pr_cl_serializers
 from config import settings
-
+from django.core.cache import cache
 
 class PagesPagination(PageNumberPagination):
     page_size = 10
@@ -113,6 +113,8 @@ class CreateProductAPIView(generics.GenericAPIView):
     serializer_class = serializers.ProductCardSerializer
 
     def post(self, request, *args, **kwargs):
+        for key in cache.keys('products/all/*'):
+            cache.delete(key)
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
         return update_or_create_product(serializer, request.user)
@@ -197,6 +199,15 @@ class ListProductsAPIView(generics.ListAPIView):
     permission_classes = (permissions.AllowAny,)
     serializer_class = serializers.AllProductSerializer
     queryset = models.Product.objects.filter(status='Active')
+
+    def list(self, request):
+        cache_data = cache.get('products/all/' + str(request.user))
+        if cache_data:
+            return Response(cache_data)
+        queryset = self.get_queryset()
+        serializer = serializers.AllProductSerializer(queryset, many=True, context={'request': request})
+        cache.set('products/all/' + str(request.user), serializer.data)
+        return Response(serializer.data)
 
 
 

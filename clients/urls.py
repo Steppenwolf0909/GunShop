@@ -3,6 +3,18 @@ from django.views.decorators.cache import cache_page
 from . import views
 from django.utils.decorators import method_decorator
 
+from pprint import pprint
+from django.contrib.auth import authenticate
+
+
+def clearCache(func):
+    def wrapper(*args, **kwargs):
+        print(authenticate(args[0]))
+        pprint(vars(args[0]))
+        # print(func(args[0]))
+        return func(args[0])
+    return wrapper
+
 urlpatterns = [
     # path('products/<int:pk>/', cache_page(60*10)(views.GetUserProductsView.as_view()), name='get_user'),
     path('updateuser/<int:pk>/', views.UpdateUserView.as_view(), name='update_user'),
@@ -12,12 +24,3 @@ urlpatterns = [
 ]
 
 
-# def clearCache(func):
-#     from django.core.cache import cache
-#
-#     def wrapper():
-#
-#         func()
-#         end = time.time()
-#         print('[*] Время выполнения: {} секунд.'.format(end-start))
-#     return wrapper

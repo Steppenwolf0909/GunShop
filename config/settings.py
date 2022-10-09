@@ -212,10 +212,11 @@ CHANNEL_LAYERS = {
         'CONFIG': {
             "hosts": [(env('REDIS_HOST'), 6500)],
         },
+        'TIMEOUT': 600
     },
 }
 
-# CELERY_BROKER_URL = 'redis://localhost:6379'
+# CELERY_BROKER_URL = 'redis://localhost:6500'
 
 CELERY_BROKER_URL = f"redis://{env('REDIS_HOST')}:6500"
 CELERY_RESULT_BACKEND = f"redis://{env('REDIS_HOST')}:6500"
@@ -230,7 +231,8 @@ CACHES = {
         'LOCATION': f'redis://{env("REDIS_HOST")}:6500/',
         'OPTIONS': {
             'CLIENT_CLASS': 'django_redis.client.DefaultClient',
-        }
+        },
+        'TIMEOUT': 500,
     }
 }
 

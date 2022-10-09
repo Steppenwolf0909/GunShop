@@ -11,14 +11,15 @@ class ProductSerializer(serializers.ModelSerializer):
 
 class PhotoSerializer(serializers.ModelSerializer):
     file = serializers.SerializerMethodField()
-    # usrl = serializers.CharField(source='get_absolute_ur', read_only=True)
+    # url = serializers.CharField(source='get_absolute_url', read_only=True)
     class Meta:
         model = models.Photo
         exclude = ('product',)
 
     def get_file(self, obj):
         request = self.context.get('request')
-        return request.build_absolute_uri(obj.file.url)
+        if request:
+            return request.build_absolute_uri(obj.file.url)
 
 
 
@@ -39,6 +40,8 @@ class AllProductSerializer(ShortProductSerializer):
         fields = ShortProductSerializer.Meta.fields + ('is_favourite',)
 
     def get_is_favourite(self, obj):
+        if self.context['request'].user.is_anonymous:
+            return False
         favourite = models.Favorites.objects.filter(product=obj, user=self.context['request'].user)
         if list(favourite):
             return True
