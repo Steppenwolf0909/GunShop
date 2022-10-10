@@ -1,5 +1,5 @@
+import required
 from rest_framework import serializers
-
 from . import models
 
 
@@ -10,23 +10,51 @@ class ProductSerializer(serializers.ModelSerializer):
 
 
 class PhotoSerializer(serializers.ModelSerializer):
+    file = serializers.SerializerMethodField()
+    # url = serializers.CharField(source='get_absolute_url', read_only=True)
     class Meta:
         model = models.Photo
         exclude = ('product',)
+
+    def get_file(self, obj):
+        request = self.context.get('request')
+        if request:
+            return request.build_absolute_uri(obj.file.url)
 
 
 
 class ShortProductSerializer(serializers.ModelSerializer):
     photo = PhotoSerializer(many=True)
+
     class Meta:
         model = models.Product
-        fields = ('id', 'name', 'manufacturer', 'price', 'location', 'photo', 'views_count', 'created', 'status')
+        fields = ('id', 'name', 'manufacturer', 'price', 'location', 'photo', 'views_count',
+                  'created', 'status')
+
+
+class AllProductSerializer(ShortProductSerializer):
+    is_favourite = serializers.SerializerMethodField()
+
+    class Meta:
+        model = models.Product
+        fields = ShortProductSerializer.Meta.fields + ('is_favourite',)
+
+    def get_is_favourite(self, obj):
+        if self.context['request'].user.is_anonymous:
+            return False
+        favourite = models.Favorites.objects.filter(product=obj, user=self.context['request'].user)
+        if list(favourite):
+            return True
+        else:
+            return False
+
 
 
 class ShortProductWithStatusSerializer(ShortProductSerializer):
     class Meta:
         model = models.Product
         fields = ShortProductSerializer.Meta.fields + ('status',)
+
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -113,6 +141,7 @@ class FavoriteSerializer(serializers.ModelSerializer):
         exclude = ('user',)
 
 
+
 class CreateFavoriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.Favorites
@@ -125,3 +154,6 @@ class HistorySerializer(serializers.ModelSerializer):
     class Meta:
         model = models.History
         fields = '__all__'
+
+
+

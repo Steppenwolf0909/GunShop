@@ -13,7 +13,7 @@ from . import models
 from . import serializers
 from . import pr_cl_serializers
 from config import settings
-
+from django.core.cache import cache
 
 class PagesPagination(PageNumberPagination):
     page_size = 10
@@ -60,10 +60,10 @@ class FilterResultsView(generics.ListAPIView):
                     object_list = list(
                         models.ValueAsset.objects.filter(filter_list).values_list('product__id', flat=True))
                     query_list = [x for x in object_list if x in query_list]
-                return models.Product.objects.filter(id__in=query_list)
+                return models.Product.objects.filter(id__in=query_list, status='Active')
         except:
             pass
-        return models.Product.objects.all()
+        return models.Product.objects.filter(status='Active')
 
 
 class ListFavoriteAPIView(generics.ListAPIView):
@@ -113,6 +113,8 @@ class CreateProductAPIView(generics.GenericAPIView):
     serializer_class = serializers.ProductCardSerializer
 
     def post(self, request, *args, **kwargs):
+        for key in cache.keys('products/all/*'):
+            cache.delete(key)
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
         return update_or_create_product(serializer, request.user)
@@ -124,6 +126,9 @@ class UpdateProductAPIView(views.APIView):
     serializer_class = serializers.ProductCardSerializer
 
     def patch(self, request, pk):
+        owner = models.Product.objects.filter(user=request.user, id=pk)
+        if not owner:
+            return Response("You are not owner!", status=status.HTTP_400_BAD_REQUEST)
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
         return update_or_create_product(serializer, request.user, pk)
@@ -161,6 +166,7 @@ def update_or_create_product(serializer, user, product_id=None):
                     "category": serializer.validated_data['category'],
                     "parent_product": serializer.validated_data['parent_product'],
                     "location": serializer.validated_data['location'],
+                    "status": "On moderation"
                 }
             )
             if 'assets' in serializer.validated_data:
@@ -191,8 +197,18 @@ class DeleteProductAPIView(generics.DestroyAPIView):
 class ListProductsAPIView(generics.ListAPIView):
     pagination_class = PagesPagination
     permission_classes = (permissions.AllowAny,)
-    serializer_class = serializers.ShortProductSerializer
+    serializer_class = serializers.AllProductSerializer
     queryset = models.Product.objects.filter(status='Active')
+
+    def list(self, request):
+        cache_data = cache.get('products/all/' + str(request.user))
+        if cache_data:
+            return Response(cache_data)
+        queryset = self.get_queryset()
+        serializer = serializers.AllProductSerializer(queryset, many=True, context={'request': request})
+        cache.set('products/all/' + str(request.user), serializer.data)
+        return Response(serializer.data)
+
 
 
 class DetailProductAPIView(generics.RetrieveAPIView):
@@ -203,8 +219,10 @@ class DetailProductAPIView(generics.RetrieveAPIView):
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
         serializer = self.get_serializer(instance)
-        history = models.History(product=instance, user=request.user)
-        history.save()
+        owner = models.Product.objects.filter(user=request.user, id=kwargs['pk'])
+        if not owner:
+            history = models.History(product=instance, user=request.user)
+            history.save()
         return Response(serializer.data)
 
 

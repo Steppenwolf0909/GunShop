@@ -67,7 +67,7 @@ class Product(models.Model):
     location = models.CharField(max_length=2000, verbose_name='Местоположение объявления', null=True, blank=True)
     parent_product = models.ForeignKey('Product', on_delete=models.CASCADE, verbose_name='Продукт-родитель', blank=True,
                                        null=True)
-    status = models.CharField(max_length=20, choices=STATUS, default='Active')
+    status = models.CharField(max_length=20, choices=STATUS, default='moderation')
 
     def __str__(self):
         return f'{self.id} {self.user.email} {self.name}'
@@ -106,7 +106,7 @@ class AssetsDataType(models.Model):
 
 class Asset(models.Model):
     name = models.CharField(max_length=200, verbose_name='Наименование характеристики', null=True)
-    measure_units = models.CharField(max_length=50, verbose_name='Единицы измерения', null=True, blank=True)
+    measure_units = models.CharField(max_length=60, verbose_name='Единицы измерения', null=True, blank=True)
     slug = models.CharField(max_length=200, null=True)
     data_type = models.ForeignKey(AssetsDataType, on_delete=models.CASCADE, verbose_name='Тип данных', null=True, blank=True)
     options = ArrayField(

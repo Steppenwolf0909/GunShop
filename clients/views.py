@@ -9,14 +9,19 @@ from .models import User, Review
 from .permission import IsOwner
 from django.core.exceptions import ValidationError
 from rest_framework import status
+from django.core.cache import cache
 
-
+from pprint import pprint
 # получение самого себя после авторизации
 class GetSelf(APIView):
-    permission_classes = (permissions.IsAuthenticated,)
+    permission_classes = (permissions.IsAuthenticated, IsOwner)
 
     def get(self, request):
-        serializer = serializers.DetailUserYourselfSerializer(request.user, many=False)
+        cache_data = cache.get('getself/' + str(request.user))
+        if cache_data:
+            return Response(cache_data)
+        serializer = serializers.DetailUserYourselfSerializer(request.user, many=False, context={'request': request})
+        cache.set('getself/' + str(request.user), serializer.data)
         return Response(serializer.data)
 
 
@@ -24,8 +29,15 @@ class GetSelf(APIView):
 # редактирование только САМОГО СЕБЯ!!!
 class UpdateUserView(generics.UpdateAPIView):
     permission_classes = (permissions.IsAuthenticated, IsOwner)
-    serializer_class = serializers.UserSerializer
+    serializer_class = serializers.UpdateUserSerializer
     queryset = User.objects.all()
+
+    def patch(self, request, *args, **kwargs):
+        update_user = self.partial_update(request, *args, **kwargs)
+        cache.delete('getself/' + str(request.user))
+        cache.delete('getdetailuser/' + str(update_user.data['id']))
+        return update_user
+
 
 
 # создать отзыв
@@ -53,3 +65,20 @@ class GetDetailUser(generics.RetrieveAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = serializers.DetailUserSerializer
     queryset = User.objects.all()
+
+    def retrieve(self, request, *args, **kwargs):
+        cache_data = cache.get('getdetailuser/' + str(kwargs['pk']))
+        if cache_data:
+            return Response(cache_data)
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        cache.set('getdetailuser/' + str(kwargs['pk']), serializer.data)
+        return Response(serializer.data)
+
+
+    # @custom_caching(path='getdetailuser/')
+    # def retrieve(self, request, *args, **kwargs):
+    #     instance = self.get_object()
+    #     serializer = self.get_serializer(instance)
+    #     return serializer.data
+
