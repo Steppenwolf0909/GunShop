@@ -6,7 +6,7 @@ from products.views import CreateProductAPIView
 from rest_framework.test import force_authenticate
 from products.models import Category, Product
 from rest_framework.test import APIRequestFactory
-
+from . import views
 
 class ViewTest(TestCase):
     factory = APIRequestFactory()
@@ -50,3 +50,30 @@ class ViewTest(TestCase):
             view_create_prod = CreateProductAPIView.as_view()
             response_create_prod = view_create_prod(create_prod_request)
             self.assertEqual(response_create_prod.status_code, 201)
+
+    def test_update_user(self):
+        user = User.objects.create(email='testpremium@mail.com')
+        update_user_request = self.factory.patch('clients/updateuser/', {
+            "call_sign": "king"
+        }, format="json")
+
+        full_update_user_request = self.factory.patch('clients/updateuser/', {
+            "call_sign": "king",
+            "first_name": "Vasya",
+            "last_name": "Petrov",
+            "call_sign": "king",
+            "tg": "tg",
+            "vk": "vk",
+            "city": "Moscow"
+        }, format="json")
+        force_authenticate(update_user_request, user=user)
+        view_update_user = views.UpdateUserView.as_view()
+        response_create_prod = view_update_user(update_user_request, pk=user.id)
+        self.assertEqual(response_create_prod.status_code, 200)
+
+        force_authenticate(full_update_user_request, user=user)
+        view_full_update_user = views.UpdateUserView.as_view()
+        response_update_prod = view_full_update_user(full_update_user_request, pk=user.id)
+        self.assertEqual(response_update_prod.status_code, 200)
+
+

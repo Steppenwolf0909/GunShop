@@ -52,7 +52,7 @@ class UserSerializer(serializers.ModelSerializer):
 class UpdateUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        exclude = ('password', 'is_staff', 'is_active', 'groups', 'user_permissions',
+        exclude = ('email', 'password', 'is_staff', 'is_active', 'groups', 'user_permissions',
                    'is_superuser', 'date_joined', 'is_premium', 'ads_count')
 
 
