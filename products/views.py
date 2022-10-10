@@ -8,6 +8,7 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.viewsets import generics
 
+from .permissions import IsProductOwner, IsProductPhotoOwner
 from . import filters
 from . import models
 from . import serializers
@@ -81,6 +82,7 @@ class CreateFavoriteAPIView(generics.CreateAPIView):
     serializer_class = serializers.CreateFavoriteSerializer
 
     def perform_create(self, serializer):
+        cache.delete('products/all/' + str(self.request.user))
         product = models.Product.objects.filter(id=self.request.data["product"]).first()
         serializer.save(user=self.request.user, product=product)
 
@@ -103,6 +105,7 @@ class DeleteFavoriteAPIView(generics.DestroyAPIView):
         return queryset
 
     def destroy(self, request, *args, **kwargs):
+        cache.delete('products/all/' + str(self.request.user))
         instance = self.get_queryset()
         self.perform_destroy(instance)
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -121,14 +124,13 @@ class CreateProductAPIView(generics.GenericAPIView):
 
 
 class UpdateProductAPIView(views.APIView):
-    permission_classes = (permissions.IsAuthenticated,)
+    permission_classes = (permissions.IsAuthenticated, IsProductOwner)
     queryset = models.Product.objects.all()
     serializer_class = serializers.ProductCardSerializer
 
     def patch(self, request, pk):
-        owner = models.Product.objects.filter(user=request.user, id=pk)
-        if not owner:
-            return Response("You are not owner!", status=status.HTTP_400_BAD_REQUEST)
+        for key in cache.keys('products/all/*'):
+            cache.delete(key)
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
         return update_or_create_product(serializer, request.user, pk)
@@ -189,9 +191,15 @@ def increase_ads_count(user):
 
 
 class DeleteProductAPIView(generics.DestroyAPIView):
-    permission_classes = (permissions.IsAuthenticated,)
+    permission_classes = (permissions.IsAuthenticated, IsProductOwner)
     queryset = models.Product.objects.all()
     serializer_class = serializers.ProductSerializer
+
+    def destroy(self, request, *args, **kwargs):
+        for key in cache.keys('products/all/*'):
+            cache.delete(key)
+        instance = self.get_object()
+        return Response(self.perform_destroy(instance), status=status.HTTP_204_NO_CONTENT)
 
 
 class ListProductsAPIView(generics.ListAPIView):
@@ -243,15 +251,29 @@ class GetCategories(generics.ListAPIView):
 
 
 class AddPhotoAPIView(generics.CreateAPIView):
-    permission_classes = (permissions.IsAuthenticated,)
+    permission_classes = (permissions.IsAuthenticated, IsProductOwner)
     queryset = models.Photo.objects.all()
     serializer_class = serializers.AddingPhotoSerializer
 
+    def post(self, request, *args, **kwargs):
+        for key in cache.keys('products/all/*'):
+            cache.delete(key)
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        return Response(status=status.HTTP_201_CREATED)
+
 
 class DeletePhotoAPIView(generics.DestroyAPIView):
-    permission_classes = (permissions.IsAuthenticated,)
+    permission_classes = (permissions.IsAuthenticated, IsProductPhotoOwner)
     queryset = models.Photo.objects.all()
     serializer_class = serializers.PhotoSerializer
+
+    def destroy(self, request, *args, **kwargs):
+        for key in cache.keys('products/all/*'):
+            cache.delete(key)
+        instance = self.get_object()
+        return Response(self.perform_destroy(instance), status=status.HTTP_204_NO_CONTENT)
 
 
 class GetCategoryProducts(generics.ListAPIView):
