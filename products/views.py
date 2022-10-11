@@ -82,6 +82,7 @@ class CreateFavoriteAPIView(generics.CreateAPIView):
     serializer_class = serializers.CreateFavoriteSerializer
 
     def perform_create(self, serializer):
+        cache.delete('getself/' + str(self.request.user))
         cache.delete('products/all/' + str(self.request.user))
         product = models.Product.objects.filter(id=self.request.data["product"]).first()
         serializer.save(user=self.request.user, product=product)
@@ -105,6 +106,7 @@ class DeleteFavoriteAPIView(generics.DestroyAPIView):
         return queryset
 
     def destroy(self, request, *args, **kwargs):
+        cache.delete('getself/' + str(self.request.user))
         cache.delete('products/all/' + str(self.request.user))
         instance = self.get_queryset()
         self.perform_destroy(instance)
@@ -116,6 +118,7 @@ class CreateProductAPIView(generics.GenericAPIView):
     serializer_class = serializers.ProductCardSerializer
 
     def post(self, request, *args, **kwargs):
+        cache.delete('getself/' + str(self.request.user))
         for key in cache.keys('products/all/*'):
             cache.delete(key)
         serializer = self.serializer_class(data=request.data)
@@ -129,6 +132,7 @@ class UpdateProductAPIView(views.APIView):
     serializer_class = serializers.ProductCardSerializer
 
     def patch(self, request, pk):
+        cache.delete('getself/' + str(self.request.user))
         for key in cache.keys('products/all/*'):
             cache.delete(key)
         serializer = self.serializer_class(data=request.data)
@@ -196,6 +200,7 @@ class DeleteProductAPIView(generics.DestroyAPIView):
     serializer_class = serializers.ProductSerializer
 
     def destroy(self, request, *args, **kwargs):
+        cache.delete('getself/' + str(self.request.user))
         for key in cache.keys('products/all/*'):
             cache.delete(key)
         instance = self.get_object()
@@ -256,6 +261,7 @@ class AddPhotoAPIView(generics.CreateAPIView):
     serializer_class = serializers.AddingPhotoSerializer
 
     def post(self, request, *args, **kwargs):
+        cache.delete('getself/' + str(self.request.user))
         for key in cache.keys('products/all/*'):
             cache.delete(key)
         serializer = self.serializer_class(data=request.data)
@@ -270,6 +276,7 @@ class DeletePhotoAPIView(generics.DestroyAPIView):
     serializer_class = serializers.PhotoSerializer
 
     def destroy(self, request, *args, **kwargs):
+        cache.delete('getself/' + str(self.request.user))
         for key in cache.keys('products/all/*'):
             cache.delete(key)
         instance = self.get_object()
