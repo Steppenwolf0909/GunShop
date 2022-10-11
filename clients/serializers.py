@@ -9,7 +9,7 @@ from products.serializers import ShortProductSerializer, ShortProductWithStatusS
 class UserNameSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['email', 'first_name', 'last_name', 'avatar']
+        fields = ['id', 'email', 'first_name', 'last_name', 'avatar']
 
 
 class ReviewSerializer(serializers.ModelSerializer):
