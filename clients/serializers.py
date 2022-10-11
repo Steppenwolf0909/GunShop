@@ -4,7 +4,7 @@ from rest_framework import serializers
 
 from clients.models import Review, User
 from products.models import History, Favorites, Product
-from products.serializers import ShortProductSerializer, ShortProductWithStatusSerializer
+from products.serializers import ShortProductSerializer, ShortProductWithStatusSerializer, PhotoSerializer
 
 class UserNameSerializer(serializers.ModelSerializer):
     class Meta:
@@ -70,7 +70,8 @@ class DetailUserYourselfSerializer(serializers.ModelSerializer):
         return obj.rep
 
     def get_about_me_reviews(self, obj):
-        return ReviewSerializer(Review.objects.filter(recipient=obj), many=True).data
+        return ReviewSerializer(Review.objects.filter(recipient=obj), many=True,
+                                context={"request": self.context["request"]}).data
 
     def get_history_products(self, obj):
         histories = History.objects.filter(user=obj)
@@ -79,7 +80,8 @@ class DetailUserYourselfSerializer(serializers.ModelSerializer):
             prod = Product.objects.filter(id=history.product.id, status='Active')
             if list(prod):
                 prods.append(prod.first())
-        return ShortProductWithStatusSerializer(prods, many=True).data
+        return HistoryFavouriteProductSerializer(prods, many=True,
+                                                 context={"request": self.context["request"]}).data
 
     def get_favortie_products(self, obj):
         favourites = Favorites.objects.filter(user=obj)
@@ -88,7 +90,8 @@ class DetailUserYourselfSerializer(serializers.ModelSerializer):
             prod = Product.objects.filter(id=favorite.product.id, status='Active')
             if list(prod):
                 prods.append(prod.first())
-        return ShortProductWithStatusSerializer(prods, many=True).data
+        return HistoryFavouriteProductSerializer(prods, many=True,
+                                                 context={"request": self.context["request"]}).data
 
     class Meta:
         model = User
@@ -110,3 +113,17 @@ class DetailUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         exclude = ('password', 'is_staff', 'is_active', 'groups', 'user_permissions', 'is_superuser')
+
+
+
+class HistoryFavouriteProductSerializer(serializers.ModelSerializer):
+    photo = PhotoSerializer(many=True)
+    user = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Product
+        fields = ('id', 'name', 'manufacturer', 'price', 'location', 'photo', 'views_count',
+                          'created', 'status', 'user')
+
+    def get_user(self, obj):
+        return UserNameSerializer(obj.user, context={"request": self.context["request"]}).data
