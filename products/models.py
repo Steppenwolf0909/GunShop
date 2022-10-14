@@ -212,3 +212,18 @@ def create_favorites(sender, instance, created, **kwargs):
     if created:
         instance.product.views_count += 1
         instance.product.save()
+
+
+class Statistic(models.Model):
+    views_all = models.IntegerField(default=0)
+    views_per_day = models.IntegerField(default=0)
+    views_per_week = models.IntegerField(default=0)
+    views_per_month = models.IntegerField(default=0)
+    users_all = models.IntegerField(default=0)
+    users_per_day = models.IntegerField(default=0)
+    users_per_week = models.IntegerField(default=0)
+    users_per_month = models.IntegerField(default=0)
+    created = models.DateTimeField(auto_now_add=True, verbose_name='Время просмотра', null=True)
+
+    def __str__(self):
+        return f'{self.id}'

@@ -49,6 +49,11 @@ INSTALLED_APPS = [
     'clients',
     'chats',
     'channels',
+    'django_celery_beat',
+]
+
+CELERY_IMPORTS = [
+    'config.tasks',
 ]
 
 MIDDLEWARE = [
