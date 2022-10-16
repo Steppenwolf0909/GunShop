@@ -20,6 +20,7 @@ class ReviewSerializer(serializers.ModelSerializer):
 
 
 class SendReviewSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = Review
         exclude = ('user',)

@@ -108,3 +108,16 @@ class ViewTest(TestCase):
         response_create_prod = view(request)
         self.assertEqual(response_create_prod.status_code, 201)
 
+
+    def test_send_review_myself(self):
+        request = self.factory.post('clients/review/',
+            {
+                "estimate": 4,
+                "text": "i m the best",
+                "recipient": self.simple_user.id
+            })
+        force_authenticate(request, user=self.simple_user)
+        view = views.CreateReviewView.as_view()
+        response_create_prod = view(request)
+        self.assertEqual(response_create_prod.status_code, 400)
+
