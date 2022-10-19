@@ -67,7 +67,7 @@ class Product(models.Model):
     location = models.CharField(max_length=2000, verbose_name='Местоположение объявления', null=True, blank=True)
     parent_product = models.ForeignKey('Product', on_delete=models.CASCADE, verbose_name='Продукт-родитель', blank=True,
                                        null=True)
-    status = models.CharField(max_length=20, choices=STATUS, default='moderation')
+    status = models.CharField(max_length=20, choices=STATUS, default='On moderation')
 
     def __str__(self):
         return f'{self.id} {self.user.email} {self.name}'
@@ -212,3 +212,18 @@ def create_favorites(sender, instance, created, **kwargs):
     if created:
         instance.product.views_count += 1
         instance.product.save()
+
+
+class Statistic(models.Model):
+    views_all = models.IntegerField(default=0)
+    views_per_day = models.IntegerField(default=0)
+    views_per_week = models.IntegerField(default=0)
+    views_per_month = models.IntegerField(default=0)
+    users_all = models.IntegerField(default=0)
+    users_per_day = models.IntegerField(default=0)
+    users_per_week = models.IntegerField(default=0)
+    users_per_month = models.IntegerField(default=0)
+    created = models.DateTimeField(auto_now_add=True, verbose_name='Время просмотра', null=True)
+
+    def __str__(self):
+        return f'{self.id}'

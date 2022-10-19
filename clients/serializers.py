@@ -20,6 +20,7 @@ class ReviewSerializer(serializers.ModelSerializer):
 
 
 class SendReviewSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = Review
         exclude = ('user',)
@@ -63,6 +64,11 @@ class DetailUserYourselfSerializer(serializers.ModelSerializer):
     about_me_reviews = serializers.SerializerMethodField()
     history_products = serializers.SerializerMethodField()
     favortie_products = serializers.SerializerMethodField()
+    vk = serializers.SerializerMethodField()
+    tg = serializers.SerializerMethodField()
+    city = serializers.SerializerMethodField()
+    call_sign = serializers.SerializerMethodField()
+    avatar = serializers.SerializerMethodField()
 
     rep = serializers.SerializerMethodField()
 
@@ -92,6 +98,33 @@ class DetailUserYourselfSerializer(serializers.ModelSerializer):
                 prods.append(prod.first())
         return HistoryFavouriteProductSerializer(prods, many=True,
                                                  context={"request": self.context["request"]}).data
+
+    def get_vk(self, obj):
+        if not obj.vk:
+            return ''
+        return obj.vk
+
+    def get_tg(self, obj):
+        if not obj.tg:
+            return ''
+        return obj.tg
+
+    def get_city(self, obj):
+        if not obj.city:
+            return ''
+        return obj.city
+
+    def get_call_sign(self, obj):
+        if not obj.call_sign:
+            return ''
+        return obj.call_sign
+
+    def get_avatar(self, obj):
+        if not obj.avatar:
+            return ''
+        request = self.context.get('request')
+        if request:
+            return request.build_absolute_uri(obj.avatar.url)
 
     class Meta:
         model = User
