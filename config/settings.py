@@ -49,6 +49,8 @@ INSTALLED_APPS = [
     'clients',
     'chats',
     'channels',
+    'graphene_django',
+    'science',
 ]
 
 MIDDLEWARE = [
@@ -244,3 +246,8 @@ EMAIL_USE_TLS = True
 
 
 ADS_LIMIT = env('ADS_LIMIT')
+
+
+GRAPHENE = {
+    'SCHEMA': 'config.schema.schema'
+}
