@@ -87,7 +87,6 @@ class DetailUserYourselfSerializer(serializers.ModelSerializer):
         histories = History.objects.filter(user=obj)
         prods = []
         for history in histories:
-            print(history)
             prod = Product.objects.filter(id=history.product.id, status='Active')
             if list(prod) and prod.first() not in prods:
                 prods.insert(0, prod.first())
