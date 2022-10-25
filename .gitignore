@@ -1,0 +1,6 @@
+venv
+dump.rdb
+*/__pycache__
+*/migrations
+.env
+
