@@ -50,13 +50,14 @@ INSTALLED_APPS = [
     'chats',
     'channels',
     'django_celery_beat',
+    'django_prometheus',
 ]
 
-CELERY_IMPORTS = [
-    'config.tasks',
-]
+
 
 MIDDLEWARE = [
+    'django_prometheus.middleware.PrometheusBeforeMiddleware',
+
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -65,6 +66,8 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'corsheaders.middleware.CorsMiddleware',
+
+    'django_prometheus.middleware.PrometheusAfterMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -225,7 +228,9 @@ CHANNEL_LAYERS = {
 
 CELERY_BROKER_URL = f"redis://{env('REDIS_HOST')}:6500"
 CELERY_RESULT_BACKEND = f"redis://{env('REDIS_HOST')}:6500"
-
+CELERY_IMPORTS = [
+    'config.tasks',
+]
 ASGI_APPLICATION = 'config.routing.application'
 
 os.environ["DJANGO_ALLOW_ASYNC_UNSAFE"] = "true"
@@ -251,19 +256,5 @@ EMAIL_USE_TLS = True
 ADS_LIMIT = env('ADS_LIMIT')
 
 
-LOGGING = {
-    'version': 1,
-    'handlers': {
-        'console': {
-            'class': 'logging.StreamHandler',
-        },
-    },
-    'loggers': {
-        'django.db.backends': {
-            'level': 'DEBUG',
-        },
-    },
-    'root': {
-        'handlers': ['console'],
-    }
-}
+
+PROMETHEUS_LATENCY_BUCKETS = (.1, .2, .5, .6, .8, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.5, 9.0, 12.0, 15.0, 20.0, 30.0, float("inf"))
