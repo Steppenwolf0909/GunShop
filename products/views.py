@@ -230,6 +230,7 @@ class DetailProductAPIView(generics.RetrieveAPIView):
     queryset = models.Product.objects.all()
 
     def retrieve(self, request, *args, **kwargs):
+        cache.delete('getself/' + str(self.request.user))
         instance = self.get_object()
         serializer = self.get_serializer(instance)
         owner = models.Product.objects.filter(user=request.user, id=kwargs['pk'])
@@ -243,10 +244,6 @@ class GetAssetTemplate(generics.ListAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = serializers.AssetTemplateSerializer
     queryset = models.AssetTemplate.objects.all()
-
-    # def get_queryset(self):
-    #     cat = models.Category.objects.get(id=self.kwargs['category_id'])
-    #     return models.AssetTemplate.objects.filter(category=cat)
 
 
 class GetCategories(generics.ListAPIView):
