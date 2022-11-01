@@ -1,7 +1,5 @@
 <mjml>
-    <mj-head>
-        <mj-font name="Saira" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One"/>
-    </mj-head>
+
 
     <mj-body background-color="#ffffff" font-size="13px">
         <mj-section background-color="#ffffff" padding-bottom="0px" padding-top="0">
@@ -10,7 +8,7 @@
         </mj-section>
         <mj-section background-color="#FFFFFF" vertical-align="top" padding-bottom="0px" padding-top="0">
             <mj-column vertical-align="top" width="100%">
-                <mj-text align="left" color="#191B1D" font-size="45px" font-weight="bold" font-family="Saira Stencil One, cursive;"
+                <mj-text align="left" color="#191B1D" font-size="45px" font-weight="bold" font-family="open Sans Helvetica, Arial, sans-serif"
                          padding-left="25px" padding-right="25px" padding-bottom="30px" padding-top="50px">PEWPEW BUY
                 </mj-text>
             </mj-column>
@@ -19,10 +17,10 @@
             <mj-column vertical-align="middle" width="100%">
                 <mj-text align="left" color="#ffffff" font-size="22px"
                          font-family="open Sans Helvetica, Arial, sans-serif" padding-left="25px" padding-right="25px">
-                    <span style="color:#FEEB35">Приветствуем на нашей платформе!</span>
+                    <span style="color:#FEEB35">Вы успешно прошли регистрацию!</span>
                     <br/>
                     <br/>
-                    Вот ваш кодик для завершения регистрации: {{code}}
+                    Теперь вам доступен профиль, подробности о товаре и профили других пользователей.
                 </mj-text>
             </mj-column>
         </mj-section>

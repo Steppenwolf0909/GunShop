@@ -10,7 +10,7 @@
         </mj-section>
         <mj-section background-color="#FFFFFF" vertical-align="top" padding-bottom="0px" padding-top="0">
             <mj-column vertical-align="top" width="100%">
-                <mj-text align="left" color="#191B1D" font-size="45px" font-weight="bold" font-family="Saira Stencil One, cursive;"
+                <mj-text align="left" color="#191B1D" font-size="45px" font-weight="bold" font-family="Arial"
                          padding-left="25px" padding-right="25px" padding-bottom="30px" padding-top="50px">PEWPEW BUY
                 </mj-text>
             </mj-column>
