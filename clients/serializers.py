@@ -81,11 +81,9 @@ class DetailUserYourselfSerializer(serializers.ModelSerializer):
 
     def get_history_products(self, obj):
         histories = History.objects.select_related('product').filter(user=obj)
-        prods = []
-        for history in histories:
-            prod = Product.objects.filter(id=history.product.id, status='Active')
-            if list(prod):
-                prods.append(prod.first())
+        searching_prods = [history.product.id for history in histories]
+        searching_prods = list(set(searching_prods))
+        prods = Product.objects.filter(id__in=searching_prods, status='Active')
         return HistoryFavouriteProductSerializer(prods, many=True,
                                                  context={"request": self.context["request"]}).data
 

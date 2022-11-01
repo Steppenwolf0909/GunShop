@@ -55,7 +55,7 @@ services:
     ports:
       - 9090:9090
   
-  graphana:
+  grafana:
     image: grafana/grafana
     ports:
       - 9091:3000
