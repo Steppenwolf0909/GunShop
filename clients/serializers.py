@@ -84,12 +84,12 @@ class DetailUserYourselfSerializer(serializers.ModelSerializer):
                                 context={"request": self.context["request"]}).data
 
     def get_history_products(self, obj):
-        histories = History.objects.filter(user=obj)
+        histories = History.objects.filter(user=obj).order_by('-watched')
         prods = []
         for history in histories:
             prod = Product.objects.filter(id=history.product.id, status='Active')
             if list(prod) and prod.first() not in prods:
-                prods.insert(0, prod.first())
+                prods.append(prod.first())
         return HistoryFavouriteProductSerializer(prods, many=True,
                                                  context={"request": self.context["request"]}).data
 
