@@ -230,7 +230,7 @@ class DetailProductAPIView(generics.RetrieveAPIView):
     queryset = models.Product.objects.all()
 
     def retrieve(self, request, *args, **kwargs):
-        cache.delete('getself/' + str(self.request.user))
+        cache.delete('getself/' + str(request.user))
         instance = self.get_object()
         serializer = self.get_serializer(instance)
         owner = models.Product.objects.filter(user=request.user, id=kwargs['pk'])

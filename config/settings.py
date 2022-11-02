@@ -47,8 +47,8 @@ INSTALLED_APPS = [
     'authorization',
     'products',
     'clients',
-    'chats',
-    'channels',
+    # 'chats',
+    # 'channels',
     'django_celery_beat',
     'django_prometheus',
 ]

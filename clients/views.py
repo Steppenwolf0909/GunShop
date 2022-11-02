@@ -53,6 +53,7 @@ class CreateReviewView(generics.CreateAPIView):
     def create(self, request):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        cache.delete('getself/' + str(serializer.validated_data['recipient']))
         try:
             self.perform_create(serializer)
             return Response(serializer.data, status=status.HTTP_201_CREATED)

@@ -2,9 +2,7 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 from rest_framework.exceptions import APIException, ValidationError
 
-from chats.models import Message, BusinessChat
-from streamers.models import Streamer
-from company.models import Company, CompanyEmployee
+from chats.models import Message
 
 
 User = get_user_model()

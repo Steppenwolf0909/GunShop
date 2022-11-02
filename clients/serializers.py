@@ -41,10 +41,14 @@ class SimpleUserSerializer(serializers.ModelSerializer):  # для отобра�
 class UserSerializer(serializers.ModelSerializer):
     products = ShortProductSerializer(many=True)
     rep = serializers.SerializerMethodField()
+    about_user_reviews = serializers.SerializerMethodField()
 
     def get_rep(self, obj):
         return obj.rep
 
+    def get_about_user_reviews(self, obj):
+        return ReviewSerializer(Review.objects.filter(recipient=obj), many=True,
+                            context={"request": self.context["request"]}).data
     class Meta:
         model = User
         exclude = ('password', 'is_staff', 'is_active', 'groups', 'user_permissions', 'is_superuser')
