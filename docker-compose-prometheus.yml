@@ -1,0 +1,61 @@
+version: '3.8'
+
+
+services:
+  app:
+    build: .
+    command: >
+      sh -c "python manage.py makemigrations &&
+             python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8500:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./:/web
+    depends_on:
+      - postgres
+
+
+  postgres:
+    image: postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ilya
+      POSTGRES_PASSWORD: ilya
+      POSTGRES_DB: PewPewBuy
+    volumes:
+      - ./data:/var/lib/postgresql/data1
+      - ./data/dump/dump:/docker-entrypoint-initdb.b
+    ports:
+      - "5500:5432"
+
+  redis:
+    image: redis:alpine
+    command: redis-server --port 6500
+    ports:
+      - "6500:6500"
+
+  celery:
+    build: .
+    command: celery -A config worker -l INFO
+    env_file:
+      - .env
+    depends_on:
+      - redis
+      - app
+
+  prometheus:
+    image: prom/prometheus:v2.2.1
+    volumes:
+      - ./prometheus_settings/:/etc/prometheus/
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+    ports:
+      - 9090:9090
+  
+  grafana:
+    image: grafana/grafana
+    ports:
+      - 9091:3000

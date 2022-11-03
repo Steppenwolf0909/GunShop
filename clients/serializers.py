@@ -84,22 +84,19 @@ class DetailUserYourselfSerializer(serializers.ModelSerializer):
                                 context={"request": self.context["request"]}).data
 
     def get_history_products(self, obj):
-        histories = History.objects.filter(user=obj).order_by('-watched')
-        prods = []
-        for history in histories:
-            prod = Product.objects.filter(id=history.product.id, status='Active')
-            if list(prod) and prod.first() not in prods:
-                prods.append(prod.first())
+        histories = History.objects.select_related('product').filter(user=obj)
+        searching_prods = [history.product.id for history in histories]
+        searching_prods = list(set(searching_prods))
+        prods = Product.objects.filter(id__in=searching_prods, status='Active')
         return HistoryFavouriteProductSerializer(prods, many=True,
                                                  context={"request": self.context["request"]}).data
 
+
     def get_favortie_products(self, obj):
-        favourites = Favorites.objects.filter(user=obj)
-        prods = []
-        for favorite in favourites:
-            prod = Product.objects.filter(id=favorite.product.id, status='Active')
-            if list(prod):
-                prods.append(prod.first())
+        favourites = Favorites.objects.select_related('product').filter(user=obj)
+        searching_prods = [favourite.product.id for favourite in favourites]
+        searching_prods = list(set(searching_prods))
+        prods = Product.objects.filter(id__in=searching_prods, status='Active')
         return HistoryFavouriteProductSerializer(prods, many=True,
                                                  context={"request": self.context["request"]}).data
 
@@ -156,11 +153,18 @@ class DetailUserSerializer(serializers.ModelSerializer):
 class HistoryFavouriteProductSerializer(serializers.ModelSerializer):
     photo = PhotoSerializer(many=True)
     user = serializers.SerializerMethodField()
+    is_favourite = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
         fields = ('id', 'name', 'manufacturer', 'price', 'location', 'photo', 'views_count',
-                          'created', 'status', 'user')
+                          'created', 'status', 'user', 'is_favourite')
 
     def get_user(self, obj):
         return UserNameSerializer(obj.user, context={"request": self.context["request"]}).data
+    
+    def get_is_favourite(self, obj):
+        favourite = Favorites.objects.filter(product=obj, user=self.context["request"].user)
+        if list(favourite):
+            return True
+        return False

@@ -245,10 +245,6 @@ class GetAssetTemplate(generics.ListAPIView):
     serializer_class = serializers.AssetTemplateSerializer
     queryset = models.AssetTemplate.objects.all()
 
-    # def get_queryset(self):
-    #     cat = models.Category.objects.get(id=self.kwargs['category_id'])
-    #     return models.AssetTemplate.objects.filter(category=cat)
-
 
 class GetCategories(generics.ListAPIView):
     permission_classes = (permissions.AllowAny,)

@@ -21,6 +21,7 @@ from . import settings
 from .yasg import urlpatterns as docs
 
 urlpatterns = [
+    path('', include('django_prometheus.urls')),
     path('admin/', admin.site.urls),
     path('clients/', include('clients.urls')),
     path('products/', include('products.urls')),

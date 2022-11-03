@@ -8,6 +8,7 @@ from django.db.models.signals import post_save, pre_delete, pre_save
 from django.dispatch import receiver
 from config import settings
 from django.contrib.postgres.fields import ArrayField
+from django_prometheus.models import ExportModelOperationsMixin
 
 from clients.models import User
 
@@ -46,7 +47,7 @@ class Photo(models.Model):
         super().save(*args, **kwargs)
 
 
-class Product(models.Model):
+class Product(ExportModelOperationsMixin('product'), models.Model):
     STATUS = [
         ('Active', 'Active'),
         ('Sold', 'Sold'),

@@ -12,8 +12,10 @@ from django.db.models.signals import pre_save
 from django.dispatch import receiver
 from django.core.exceptions import ValidationError
 from rest_framework import status
+from django_prometheus.models import ExportModelOperationsMixin
 
-class User(AbstractBaseUser, PermissionsMixin):
+
+class User(ExportModelOperationsMixin('user'), AbstractBaseUser, PermissionsMixin):
     email = models.EmailField(_('email address'), unique=True)
     first_name = models.CharField(_('first name'), max_length=30, blank=True)
     last_name = models.CharField(_('last name'), max_length=30, blank=True)
