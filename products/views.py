@@ -119,8 +119,7 @@ class CreateProductAPIView(generics.GenericAPIView):
 
     def post(self, request, *args, **kwargs):
         cache.delete('getself/' + str(self.request.user))
-        for key in cache.keys('products/all/*'):
-            cache.delete(key)
+        cache.delete_many(keys=cache.keys('products/all/*'))
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
         return update_or_create_product(serializer, request.user)
@@ -132,9 +131,8 @@ class UpdateProductAPIView(views.APIView):
     serializer_class = serializers.ProductCardSerializer
 
     def patch(self, request, pk):
-        cache.delete('getself/' + str(self.request.user))
-        for key in cache.keys('products/all/*'):
-            cache.delete(key)
+        cache.delete_many(keys=cache.keys('getself/*'))
+        cache.delete_many(keys=cache.keys('products/all/*'))
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
         return update_or_create_product(serializer, request.user, pk)
@@ -177,7 +175,7 @@ def update_or_create_product(serializer, user, product_id=None):
             )
             if 'assets' in serializer.validated_data:
                 update_or_create_assets(serializer.validated_data['assets'], product)
-            serializer = pr_cl_serializers.DetailProductsSerializer(product, many=False)
+            serializer = pr_cl_serializers.CreateProductSerializer(product, many=False)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         else:
             return Response('You have reached the limit of adding products (5)! Buy our premium subscription!',
@@ -200,9 +198,8 @@ class DeleteProductAPIView(generics.DestroyAPIView):
     serializer_class = serializers.ProductSerializer
 
     def destroy(self, request, *args, **kwargs):
-        cache.delete('getself/' + str(self.request.user))
-        for key in cache.keys('products/all/*'):
-            cache.delete(key)
+        cache.delete_many(keys=cache.keys('getself/*'))
+        cache.delete_many(keys=cache.keys('products/all/*'))
         instance = self.get_object()
         return Response(self.perform_destroy(instance), status=status.HTTP_204_NO_CONTENT)
 
@@ -211,17 +208,19 @@ class ListProductsAPIView(generics.ListAPIView):
     pagination_class = PagesPagination
     permission_classes = (permissions.AllowAny,)
     serializer_class = serializers.AllProductSerializer
-    queryset = models.Product.objects.filter(status='Active')
+    queryset = models.Product.objects.filter(status='Active').order_by('-created')
 
     def list(self, request):
         cache_data = cache.get('products/all/' + str(request.user))
         if cache_data:
-            return Response(cache_data)
+            page = self.paginate_queryset(cache_data)
+            serializer = self.get_serializer(page, many=True, context={'request': request})
+            return self.get_paginated_response(serializer.data)
         queryset = self.get_queryset()
-        serializer = serializers.AllProductSerializer(queryset, many=True, context={'request': request})
-        cache.set('products/all/' + str(request.user), serializer.data)
-        return Response(serializer.data)
-
+        page = self.paginate_queryset(queryset)
+        serializer = self.get_serializer(page, many=True, context={'request': request})
+        cache.set('products/all/' + str(request.user), queryset)
+        return self.get_paginated_response(serializer.data)
 
 
 class DetailProductAPIView(generics.RetrieveAPIView):
