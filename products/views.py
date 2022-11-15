@@ -122,7 +122,7 @@ class CreateProductAPIView(generics.GenericAPIView):
         cache.delete_many(keys=cache.keys('products/all/*'))
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
-        return update_or_create_product(serializer, request.user)
+        return update_or_create_product(serializer, request)
 
 
 class UpdateProductAPIView(views.APIView):
@@ -135,7 +135,7 @@ class UpdateProductAPIView(views.APIView):
         cache.delete_many(keys=cache.keys('products/all/*'))
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
-        return update_or_create_product(serializer, request.user, pk)
+        return update_or_create_product(serializer, request, pk)
 
 
 def update_or_create_assets(assets, product):
@@ -152,17 +152,17 @@ def update_or_create_assets(assets, product):
         )
 
 
-def update_or_create_product(serializer, user, product_id=None):
+def update_or_create_product(serializer, request, product_id=None):
     try:
         if product_id is None:
-            is_avalaible_add_product = increase_ads_count(user)
+            is_avalaible_add_product = increase_ads_count(request.user)
         else:
             is_avalaible_add_product = True
         if is_avalaible_add_product:
             product, created = models.Product.objects.update_or_create(
                 id=product_id,
                 defaults={
-                    "user": user,
+                    "user": request.user,
                     "manufacturer": serializer.validated_data['manufacturer'],
                     "name": serializer.validated_data['name'],
                     "price": serializer.validated_data['price'],
@@ -173,6 +173,8 @@ def update_or_create_product(serializer, user, product_id=None):
                     "status": "On moderation"
                 }
             )
+            for file in request.FILES.getlist('files'):
+                models.Photo.create(file=file.open().read(), product=product)
             if 'assets' in serializer.validated_data:
                 update_or_create_assets(serializer.validated_data['assets'], product)
             serializer = pr_cl_serializers.CreateProductSerializer(product, many=False)
