@@ -16,6 +16,7 @@ from . import pr_cl_serializers
 from config import settings
 from django.core.cache import cache
 
+
 class PagesPagination(PageNumberPagination):
     page_size = 10
 
@@ -154,36 +155,38 @@ def update_or_create_assets(assets, product):
 
 def update_or_create_product(serializer, request, product_id=None):
     # try:
-        if product_id is None:
-            is_avalaible_add_product = increase_ads_count(request.user)
-        else:
-            is_avalaible_add_product = True
-        if is_avalaible_add_product:
-            product, created = models.Product.objects.update_or_create(
-                id=product_id,
-                defaults={
-                    "user": request.user,
-                    "manufacturer": serializer.validated_data['manufacturer'],
-                    "name": serializer.validated_data['name'],
-                    "price": serializer.validated_data['price'],
-                    "description": serializer.validated_data['description'],
-                    "category": serializer.validated_data['category'],
-                    "parent_product": serializer.validated_data['parent_product'],
-                    "location": serializer.validated_data['location'],
-                    "status": "On moderation"
-                }
-            )
-            for file in request.FILES.getlist('files'):
-                models.Photo.create(file=file.open().read(), product=product)
-            if 'assets' in serializer.validated_data:
-                update_or_create_assets(serializer.validated_data['assets'], product)
-            serializer = pr_cl_serializers.CreateProductSerializer(product, many=False)
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        else:
-            return Response('You have reached the limit of adding products (5)! Buy our premium subscription!',
-                            status=status.HTTP_402_PAYMENT_REQUIRED)
-    # except:
-    #     return Response("Error in creating/updating product", status=status.HTTP_400_BAD_REQUEST)
+    if product_id is None:
+        is_avalaible_add_product = increase_ads_count(request.user)
+    else:
+        is_avalaible_add_product = True
+    if is_avalaible_add_product:
+        product, created = models.Product.objects.update_or_create(
+            id=product_id,
+            defaults={
+                "user": request.user,
+                "manufacturer": serializer.validated_data['manufacturer'],
+                "name": serializer.validated_data['name'],
+                "price": serializer.validated_data['price'],
+                "description": serializer.validated_data['description'],
+                "category": serializer.validated_data['category'],
+                "parent_product": serializer.validated_data['parent_product'],
+                "location": serializer.validated_data['location'],
+                "status": "On moderation"
+            }
+        )
+        for file in request.FILES.getlist('files'):
+            models.Photo.create(file=file.open().read(), product=product)
+        if 'assets' in serializer.validated_data:
+            update_or_create_assets(serializer.validated_data['assets'], product)
+        serializer = pr_cl_serializers.CreateProductSerializer(product, many=False)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+    else:
+        return Response('You have reached the limit of adding products (5)! Buy our premium subscription!',
+                        status=status.HTTP_402_PAYMENT_REQUIRED)
+
+
+# except:
+#     return Response("Error in creating/updating product", status=status.HTTP_400_BAD_REQUEST)
 
 
 def increase_ads_count(user):
@@ -241,10 +244,11 @@ class DetailProductAPIView(generics.RetrieveAPIView):
         return Response(serializer.data)
 
 
-class GetAssetTemplate(generics.ListAPIView):
-    permission_classes = (permissions.IsAuthenticated,)
-    serializer_class = serializers.AssetTemplateSerializer
-    queryset = models.AssetTemplate.objects.all()
+class GetAssetTemplate(generics.GenericAPIView):
+    def get(self, response, pk):
+        queryset = models.AssetTemplate.objects.filter(category=pk)
+        serializer_class = serializers.AssetTemplateSerializer(queryset, many=True)
+        return Response(serializer_class.data, status=status.HTTP_200_OK)
 
 
 class GetCategories(generics.ListAPIView):
