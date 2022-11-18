@@ -11,6 +11,7 @@ class ProductSerializer(serializers.ModelSerializer):
 
 class PhotoSerializer(serializers.ModelSerializer):
     file = serializers.SerializerMethodField()
+
     # url = serializers.CharField(source='get_absolute_url', read_only=True)
     class Meta:
         model = models.Photo
@@ -20,7 +21,6 @@ class PhotoSerializer(serializers.ModelSerializer):
         request = self.context.get('request')
         if request:
             return request.build_absolute_uri(obj.file.url)
-
 
 
 class ShortProductSerializer(serializers.ModelSerializer):
@@ -49,26 +49,24 @@ class AllProductSerializer(ShortProductSerializer):
             return False
 
 
-
 class ShortProductWithStatusSerializer(ShortProductSerializer):
     class Meta:
         model = models.Product
         fields = ShortProductSerializer.Meta.fields + ('status',)
 
 
+class ParentCategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = models.Category
+        fields = ('id',)
+
 
 class CategorySerializer(serializers.ModelSerializer):
-    parent_category = serializers.SerializerMethodField()
+    parent_category = ParentCategorySerializer(many=False)
 
     class Meta:
         model = models.Category
         fields = '__all__'
-
-    def get_parent_category(self, obj):
-        if obj.parent_category is not None:
-            return CategorySerializer(obj.parent_category).data
-        else:
-            return None
 
 
 class DataTypeSerializer(serializers.ModelSerializer):
@@ -96,10 +94,10 @@ class ValueAssetsSerializer(serializers.ModelSerializer):
 class ProductCardSerializer(serializers.Serializer):
     assets = serializers.JSONField(required=False)
     category = serializers.PrimaryKeyRelatedField(queryset=models.Category.objects.all())
-    manufacturer = serializers.CharField(required=False, max_length=200)
+    manufacturer = serializers.CharField(required=False, max_length=200, allow_blank=True, allow_null=True)
     name = serializers.CharField(required=True, max_length=200)
     price = serializers.IntegerField(required=True)
-    description = serializers.CharField(required=False, max_length=2000)
+    description = serializers.CharField(required=False, max_length=2000, allow_blank=True, allow_null=True)
     location = serializers.CharField(required=False, max_length=200)
     parent_product = serializers.PrimaryKeyRelatedField(queryset=models.Product.objects.all(), required=False,
                                                         allow_null=True)
@@ -141,7 +139,6 @@ class FavoriteSerializer(serializers.ModelSerializer):
         exclude = ('user',)
 
 
-
 class CreateFavoriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.Favorites
@@ -154,6 +151,3 @@ class HistorySerializer(serializers.ModelSerializer):
     class Meta:
         model = models.History
         fields = '__all__'
-
-
-

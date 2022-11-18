@@ -153,7 +153,7 @@ def update_or_create_assets(assets, product):
 
 
 def update_or_create_product(serializer, request, product_id=None):
-    try:
+    # try:
         if product_id is None:
             is_avalaible_add_product = increase_ads_count(request.user)
         else:
@@ -182,8 +182,8 @@ def update_or_create_product(serializer, request, product_id=None):
         else:
             return Response('You have reached the limit of adding products (5)! Buy our premium subscription!',
                             status=status.HTTP_402_PAYMENT_REQUIRED)
-    except:
-        return Response("Error in creating/updating product", status=status.HTTP_400_BAD_REQUEST)
+    # except:
+    #     return Response("Error in creating/updating product", status=status.HTTP_400_BAD_REQUEST)
 
 
 def increase_ads_count(user):
