@@ -58,7 +58,7 @@ class ShortProductWithStatusSerializer(ShortProductSerializer):
 class ParentCategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = models.Category
-        fields = ('id',)
+        fields = ('id','name')
 
 
 class CategorySerializer(serializers.ModelSerializer):
