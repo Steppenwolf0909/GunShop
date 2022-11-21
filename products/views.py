@@ -174,8 +174,9 @@ def update_or_create_product(serializer, request, product_id=None):
                 "status": "On moderation"
             }
         )
-        for file in request.FILES.getlist('files'):
-            models.Photo.create(file=file.open().read(), product=product)
+        if created:
+            for file in request.FILES.getlist('files'):
+                models.Photo.objects.create(file=file.open().read(), product=product)
         if 'assets' in serializer.validated_data:
             update_or_create_assets(serializer.validated_data['assets'], product)
         serializer = pr_cl_serializers.CreateProductSerializer(product, many=False)
