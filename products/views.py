@@ -1,3 +1,5 @@
+from io import BytesIO
+
 from django.db.models import Q
 from django_filters import rest_framework as djfilters
 from rest_framework import filters as sFilters
@@ -176,7 +178,7 @@ def update_or_create_product(serializer, request, product_id=None):
         )
         if created:
             for file in request.FILES.getlist('files'):
-                models.Photo.objects.create(file=file.open().read(), product=product)
+                models.Photo.objects.create(file=BytesIO(file.open()).read(), product=product)
         if 'assets' in serializer.validated_data:
             update_or_create_assets(serializer.validated_data['assets'], product)
         serializer = pr_cl_serializers.CreateProductSerializer(product, many=False)
