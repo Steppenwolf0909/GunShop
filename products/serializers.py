@@ -58,7 +58,7 @@ class ShortProductWithStatusSerializer(ShortProductSerializer):
 class ParentCategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = models.Category
-        fields = ('id','name')
+        fields = ('id', 'name')
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -93,10 +93,10 @@ class ValueAssetsSerializer(serializers.ModelSerializer):
 
 class ProductCardSerializer(serializers.Serializer):
     assets = serializers.JSONField(required=False)
-    category = serializers.PrimaryKeyRelatedField(queryset=models.Category.objects.all())
+    category = serializers.PrimaryKeyRelatedField(queryset=models.Category.objects.all(), required=False)
     manufacturer = serializers.CharField(required=False, max_length=200, allow_blank=True, allow_null=True)
-    name = serializers.CharField(required=True, max_length=200)
-    price = serializers.IntegerField(required=True)
+    name = serializers.CharField(required=False, max_length=200)
+    price = serializers.IntegerField(required=False)
     description = serializers.CharField(required=False, max_length=2000, allow_blank=True, allow_null=True)
     location = serializers.CharField(required=False, max_length=200)
     parent_product = serializers.PrimaryKeyRelatedField(queryset=models.Product.objects.all(), required=False,
