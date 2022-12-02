@@ -129,7 +129,7 @@ class CreateProductAPIView(generics.GenericAPIView):
 
 
 class UpdateProductAPIView(views.APIView):
-    permission_classes = (permissions.IsAuthenticated, IsProductOwner)
+    # permission_classes = (permissions.IsAuthenticated, IsProductOwner)
     queryset = models.Product.objects.all()
     serializer_class = serializers.ProductCardSerializer
 
@@ -162,19 +162,14 @@ def update_or_create_product(serializer, request, product_id=None):
     else:
         is_avalaible_add_product = True
     if is_avalaible_add_product:
+        defaults = {}
+        for key in serializer.validated_data:
+            defaults[key] = serializer.validated_data.get(key)
+        defaults.update({'user': request.user})
+        defaults.update({'status': "On moderation"})
         product, created = models.Product.objects.update_or_create(
             id=product_id,
-            defaults={
-                "user": request.user,
-                "manufacturer": serializer.validated_data['manufacturer'],
-                "name": serializer.validated_data['name'],
-                "price": serializer.validated_data['price'],
-                "description": serializer.validated_data['description'],
-                "category": serializer.validated_data['category'],
-                "parent_product": serializer.validated_data['parent_product'],
-                "location": serializer.validated_data['location'],
-                "status": "On moderation"
-            }
+            defaults=defaults
         )
         if created:
             for file in request.FILES.getlist('files'):
