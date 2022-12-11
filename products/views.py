@@ -129,7 +129,7 @@ class CreateProductAPIView(generics.GenericAPIView):
 
 
 class UpdateProductAPIView(views.APIView):
-    # permission_classes = (permissions.IsAuthenticated, IsProductOwner)
+    permission_classes = (permissions.IsAuthenticated, IsProductOwner)
     queryset = models.Product.objects.all()
     serializer_class = serializers.ProductCardSerializer
 
@@ -141,18 +141,21 @@ class UpdateProductAPIView(views.APIView):
         return update_or_create_product(serializer, request, pk)
 
 
-def update_or_create_assets(assets, product):
-    for k, value in assets.items():
-        asset = models.Asset.objects.filter(slug=k).first()
-        models.ValueAsset.objects.update_or_create(
-            product=product,
-            asset=asset,
-            defaults={
-                "asset": asset,
-                "value": value,
-                "product": product
-            }
-        )
+def update_or_create_assets(assets, product, changed_category):
+    if not changed_category:
+        for k, value in assets.items():
+            asset = models.Asset.objects.filter(slug=k).first()
+            models.ValueAsset.objects.update_or_create(
+                product=product,
+                asset=asset,
+                defaults={
+                    "asset": asset,
+                    "value": value,
+                    "product": product
+                }
+            )
+    else:
+        models.ValueAsset.objects.filter(product=product).delete()
 
 
 def update_or_create_product(serializer, request, product_id=None):
@@ -162,20 +165,22 @@ def update_or_create_product(serializer, request, product_id=None):
     else:
         is_avalaible_add_product = True
     if is_avalaible_add_product:
-        defaults = {}
-        for key in serializer.validated_data:
-            defaults[key] = serializer.validated_data.get(key)
-        defaults.update({'user': request.user})
-        defaults.update({'status': "On moderation"})
+        serializer.validated_data['user'] = request.user
+        serializer.validated_data['status'] = 'On moderation'
+        assets = []
+        if 'assets' in serializer.validated_data:
+            assets = serializer.validated_data.pop('assets')
         product, created = models.Product.objects.update_or_create(
             id=product_id,
-            defaults=defaults
+            defaults=serializer.validated_data
         )
         if created:
             for file in request.FILES.getlist('files'):
                 models.Photo.objects.create(file=file, product=product)
-        if 'assets' in serializer.validated_data:
-            update_or_create_assets(serializer.validated_data['assets'], product)
+        if product.category.id != serializer.validated_data.get('category'):
+            update_or_create_assets(assets, product, True)
+        if assets:
+            update_or_create_assets(assets, product, False)
         serializer = pr_cl_serializers.CreateProductSerializer(product, many=False)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
     else:
