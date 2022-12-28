@@ -39,7 +39,7 @@ class ShortProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.Product
         fields = ('id', 'name', 'manufacturer', 'price', 'location', 'photo', 'views_count',
-                  'created', 'status')
+                  'created', 'status', 'is_favorite')
 
 
 class AllProductSerializer(ShortProductSerializer):
