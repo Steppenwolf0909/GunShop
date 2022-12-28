@@ -36,7 +36,7 @@ class FilterResultsView(generics.ListAPIView):
     pagination_class = PagesPagination
     queryset = models.Product.objects.filter(status='Active')
     model = models.Product
-    serializer_class = serializers.ShortProductSerializer
+    serializer_class = serializers.AllProductSerializer
     filter_backends = [djfilters.DjangoFilterBackend, sFilters.OrderingFilter]
     filterset_class = filters.FilterProducts
     ordering_fields = '__all__'

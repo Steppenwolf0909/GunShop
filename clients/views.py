@@ -12,6 +12,8 @@ from rest_framework import status
 from django.core.cache import cache
 
 from pprint import pprint
+
+
 # получение самого себя после авторизации
 class GetSelf(APIView):
     permission_classes = (permissions.IsAuthenticated, IsOwner)
@@ -23,7 +25,6 @@ class GetSelf(APIView):
         serializer = serializers.DetailUserYourselfSerializer(request.user, many=False, context={'request': request})
         cache.set('getself/' + str(request.user), serializer.data)
         return Response(serializer.data)
-
 
 
 # редактирование только САМОГО СЕБЯ!!!
@@ -39,7 +40,6 @@ class UpdateUserView(generics.UpdateAPIView):
         return update_user
 
 
-
 # создать отзыв
 class CreateReviewView(generics.CreateAPIView):
     permission_classes = (permissions.IsAuthenticated,)
@@ -48,7 +48,6 @@ class CreateReviewView(generics.CreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
-
 
     def create(self, request):
         serializer = self.get_serializer(data=request.data)
@@ -76,10 +75,8 @@ class GetDetailUser(generics.RetrieveAPIView):
         cache.set('getdetailuser/' + str(kwargs['pk']), serializer.data)
         return Response(serializer.data)
 
-
     # @custom_caching(path='getdetailuser/')
     # def retrieve(self, request, *args, **kwargs):
     #     instance = self.get_object()
     #     serializer = self.get_serializer(instance)
     #     return serializer.data
-

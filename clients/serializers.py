@@ -6,7 +6,17 @@ from clients.models import Review, User
 from products.models import History, Favorites, Product
 from products.serializers import ShortProductSerializer, ShortProductWithStatusSerializer, PhotoSerializer
 
+
 class UserNameSerializer(serializers.ModelSerializer):
+    avatar = serializers.SerializerMethodField()
+
+    def get_avatar(self, obj):
+        if not obj.avatar:
+            return ''
+        request = self.context.get('request')
+        if request:
+            return request.build_absolute_uri(obj.avatar.url)
+
     class Meta:
         model = User
         fields = ['id', 'email', 'first_name', 'last_name', 'avatar']
@@ -14,13 +24,13 @@ class UserNameSerializer(serializers.ModelSerializer):
 
 class ReviewSerializer(serializers.ModelSerializer):
     user = UserNameSerializer()
+
     class Meta:
         model = Review
         fields = '__all__'
 
 
 class SendReviewSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Review
         exclude = ('user',)
@@ -48,7 +58,8 @@ class UserSerializer(serializers.ModelSerializer):
 
     def get_about_user_reviews(self, obj):
         return ReviewSerializer(Review.objects.filter(recipient=obj), many=True,
-                            context={"request": self.context["request"]}).data
+                                context={"request": self.context["request"]}).data
+
     class Meta:
         model = User
         exclude = ('password', 'is_staff', 'is_active', 'groups', 'user_permissions', 'is_superuser')
@@ -59,8 +70,6 @@ class UpdateUserSerializer(serializers.ModelSerializer):
         model = User
         exclude = ('email', 'password', 'is_staff', 'is_active', 'groups', 'user_permissions',
                    'is_superuser', 'date_joined', 'is_premium', 'ads_count')
-
-
 
 
 class DetailUserYourselfSerializer(serializers.ModelSerializer):
@@ -90,7 +99,6 @@ class DetailUserYourselfSerializer(serializers.ModelSerializer):
         prods = Product.objects.filter(id__in=searching_prods, status='Active')
         return HistoryFavouriteProductSerializer(prods, many=True,
                                                  context={"request": self.context["request"]}).data
-
 
     def get_favortie_products(self, obj):
         favourites = Favorites.objects.select_related('product').filter(user=obj)
@@ -143,11 +151,9 @@ class DetailUserSerializer(serializers.ModelSerializer):
     def get_reviews(self, obj):
         return ReviewSerializer(Review.objects.filter(recipient=obj), many=True).data
 
-
     class Meta:
         model = User
         exclude = ('password', 'is_staff', 'is_active', 'groups', 'user_permissions', 'is_superuser')
-
 
 
 class HistoryFavouriteProductSerializer(serializers.ModelSerializer):
@@ -158,11 +164,11 @@ class HistoryFavouriteProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = ('id', 'name', 'manufacturer', 'price', 'location', 'photo', 'views_count',
-                          'created', 'status', 'user', 'is_favourite')
+                  'created', 'status', 'user', 'is_favourite')
 
     def get_user(self, obj):
         return UserNameSerializer(obj.user, context={"request": self.context["request"]}).data
-    
+
     def get_is_favourite(self, obj):
         favourite = Favorites.objects.filter(product=obj, user=self.context["request"].user)
         if list(favourite):
