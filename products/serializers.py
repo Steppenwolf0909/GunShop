@@ -25,21 +25,11 @@ class PhotoSerializer(serializers.ModelSerializer):
 
 class ShortProductSerializer(serializers.ModelSerializer):
     photo = PhotoSerializer(many=True)
-    is_favourite = serializers.SerializerMethodField()
-
-    def get_is_favourite(self, obj):
-        if self.context['request'].user.is_anonymous:
-            return False
-        favourite = models.Favorites.objects.filter(product=obj, user=self.context['request'].user)
-        if list(favourite):
-            return True
-        else:
-            return False
 
     class Meta:
         model = models.Product
         fields = ('id', 'name', 'manufacturer', 'price', 'location', 'photo', 'views_count',
-                  'created', 'status', 'is_favorite')
+                  'created', 'status')
 
 
 class AllProductSerializer(ShortProductSerializer):

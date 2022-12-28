@@ -291,7 +291,7 @@ class DeletePhotoAPIView(generics.DestroyAPIView):
 class GetCategoryProducts(generics.ListAPIView):
     pagination_class = PagesPagination
     permission_classes = (permissions.AllowAny,)
-    serializer_class = serializers.ShortProductSerializer
+    serializer_class = serializers.AllProductSerializer
 
     def get_queryset(self):
         category_clug = self.request.query_params.get('slug')
