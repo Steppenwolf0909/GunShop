@@ -144,12 +144,20 @@ class DetailUserSerializer(serializers.ModelSerializer):
     products = ShortProductSerializer(many=True)
     reviews = serializers.SerializerMethodField()
     rep = serializers.SerializerMethodField()
+    avatar = serializers.SerializerMethodField()
 
     def get_rep(self, obj, **kwargs):
         return obj.rep
 
     def get_reviews(self, obj):
         return ReviewSerializer(Review.objects.filter(recipient=obj), many=True).data
+    
+    def get_avatar(self, obj):
+        if not obj.avatar:
+            return ''
+        request = self.context.get('request')
+        if request:
+            return request.build_absolute_uri(obj.avatar.url)
 
     class Meta:
         model = User
